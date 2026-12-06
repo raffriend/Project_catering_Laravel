@@ -1,0 +1,77 @@
+@extends('layouts.admin')
+
+@section('title', 'Jadwal Produksi Harian')
+@section('page_title', 'Jadwal Produksi Harian')
+
+@section('content')
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card p-3 bg-white">
+            <small class="text-muted fw-bold">PESANAN DIKONFIRMASI</small>
+            <h3 class="fw-bold text-info mt-1 mb-0">{{ $confirmedCount }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card p-3 bg-white">
+            <small class="text-muted fw-bold">SEDANG DIPROSES</small>
+            <h3 class="fw-bold text-primary mt-1 mb-0">{{ $processingCount }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card p-3 bg-white">
+            <small class="text-muted fw-bold">SIAP</small>
+            <h3 class="fw-bold text-success mt-1 mb-0">{{ $readyCount }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card p-3 bg-white">
+            <small class="text-muted fw-bold">TOTAL PORSI</small>
+            <h3 class="fw-bold text-success mt-1 mb-0">{{ $totalPortions }} Porsi</h3>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3 p-4">
+    <h5 class="fw-bold mb-3"><i class="fa fa-fire text-primary me-2"></i>Daftar Pesanan Produksi</h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>No. Pesanan</th>
+                    <th>Jadwal Kebutuhan</th>
+                    <th>Rincian Menu &amp; Porsi</th>
+                    <th>Catatan Khusus</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($orders as $order)
+                    <tr>
+                        <td>
+                            <strong class="text-primary">{{ $order->order_number }}</strong>
+                            <div class="mt-1">{!! $order->service_type_badge !!}</div>
+                        </td>
+                        <td>
+                            <strong>{{ $order->delivery_date ? $order->delivery_date->format('d/m/Y') : '-' }}</strong>
+                            <small class="d-block text-muted">{{ $order->delivery_time ? date('H:i', strtotime($order->delivery_time)) . ' WIB' : '-' }}</small>
+                        </td>
+                        <td>
+                            <ul class="mb-0 ps-3 small">
+                                @foreach($order->items as $item)
+                                    <li><strong>{{ $item->quantity }}x</strong> {{ $item->item_name }}</li>
+                                @endforeach
+                            </ul>
+                        </td>
+                        <td><small class="text-muted">{{ $order->notes ?? '-' }}</small></td>
+                        <td>{!! $order->status_badge !!}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">Tidak ada pesanan untuk tanggal ini.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+@endsection

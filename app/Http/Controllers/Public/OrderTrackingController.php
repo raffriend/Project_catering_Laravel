@@ -1,0 +1,125 @@
+<?php
+
+namespace App\Http\Controllers\Public;
+
+use App\Http\Controllers\Controller;
+use App\Models\Order;
+use App\Models\Payment;
+use App\Services\NotificationService;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class OrderTrackingController extends Controller
+{
+    public function index(Request $request, ?string $orderNumber = null)
+    {
+        // Pengunjung tanpa akun diarahkan ke login
+        if (!Auth::check()) {
+            return redirect()->guest(route('login'))
+                ->with('info', 'Silakan masuk ke akun Anda untuk melacak dan melihat status pesanan Anda.');
+        }
+
+        $searchedOrderNumber = strtoupper(trim((string) ($orderNumber ?? $request->query('order_number', ''))));
+        $order = null;
+        $trackingError = null;
+
+        if ($searchedOrderNumber !== '') {
+            if (!Order::isValidOrderNumberFormat($searchedOrderNumber)) {
+                $trackingError = 'Format nomor pesanan tidak valid. Gunakan format seperti KA-20261205-000001.';
+            } else {
+                $order = Order::with(['items', 'promotion', 'payments', 'statusHistories.changedBy'])
+                    ->where('order_number', $searchedOrderNumber)
+                    ->first();
+
+                if ($order && !Auth::user()->isManager() && $order->user_id !== Auth::id()) {
+                    abort(403, 'Anda tidak memiliki hak akses pada pesanan ini.');
+                }
+
+                if (!$order) {
+                    $trackingError = "Nomor pesanan {$searchedOrderNumber} tidak ditemukan dalam database kami. Silakan periksa kembali nomor pesanan Anda.";
+                }
+            }
+        }
+
+        // Jika user adalah customer dan tidak memasukkan order_number, default ambil pesanan terakhirnya
+        if (!$order && $searchedOrderNumber === '' && Auth::user()->isCustomer()) {
+            $order = Order::with(['items', 'promotion', 'payments', 'statusHistories.changedBy'])
+                ->where('user_id', Auth::id())
+                ->latest()
+                ->first();
+        }
+
+        return view('public.order-tracking', compact('order', 'searchedOrderNumber', 'trackingError'));
+    }
+
+    public function uploadPayment(Request $request, $orderNumber)
+    {
+        if (!Auth::check()) {
+            return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu untuk mengunggah bukti pembayaran.');
+        }
+
+        $order = Order::where('order_number', $orderNumber)->firstOrFail();
+
+        // Validasi kepemilikan pesanan jika bukan manager
+        if (!Auth::user()->isManager() && $order->user_id !== Auth::id()) {
+            abort(403, 'Anda tidak memiliki hak akses pada pesanan ini.');
+        }
+
+        if ($order->payment_status === 'lunas' || in_array(Order::normalizeStatus($order->status), [Order::STATUS_DIBATALKAN, Order::STATUS_DITOLAK], true)) {
+            return redirect()->back()->with('error', 'Pesanan ini tidak dapat menerima unggahan pembayaran baru.');
+        }
+
+        $validated = $request->validate([
+            'amount' => 'required|numeric|min:1',
+            'payment_method' => 'required|in:transfer,qris,cash',
+            'payment_type' => 'required|in:full,dp,pelunasan',
+            'proof_image' => 'required|image|mimes:jpeg,png,jpg,webp|max:3072',
+            'notes' => 'nullable|string|max:500',
+        ], [
+            'amount.required' => 'Nominal pembayaran wajib diisi.',
+            'amount.numeric' => 'Nominal harus berupa angka.',
+            'proof_image.required' => 'Unggah foto struk / bukti transfer Anda.',
+            'proof_image.image' => 'File harus berupa gambar.',
+            'proof_image.max' => 'Ukuran file bukti maksimal 3MB.',
+        ]);
+
+        $imagePath = null;
+        if ($request->hasFile('proof_image')) {
+            $uploadDir = public_path('uploads/payments');
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+            $fileName = 'PAY_' . time() . '_' . Str::random(6) . '.' . $request->file('proof_image')->getClientOriginalExtension();
+            $request->file('proof_image')->move($uploadDir, $fileName);
+            $imagePath = 'uploads/payments/' . $fileName;
+        }
+
+        DB::transaction(function () use ($order, $validated, $imagePath) {
+            $freshOrder = Order::whereKey($order->getKey())->lockForUpdate()->firstOrFail();
+
+            $paymentNumber = 'PAY-' . date('Ymd') . '-' . strtoupper(Str::random(5));
+
+            $payment = Payment::create([
+                'order_id' => $freshOrder->id,
+                'payment_number' => $paymentNumber,
+                'amount' => $validated['amount'],
+                'payment_method' => $validated['payment_method'],
+                'payment_type' => $validated['payment_type'],
+                'proof_image' => $imagePath,
+                'status' => 'menunggu_konfirmasi',
+                'payment_date' => Carbon::now(),
+                'notes' => $validated['notes'] ?? null,
+            ]);
+
+            DB::afterCommit(function () use ($freshOrder, $payment) {
+                app(NotificationService::class)->notifyPaymentSubmitted($freshOrder, $payment);
+            });
+        });
+
+        return redirect()->back()
+            ->with('success', 'Bukti pembayaran berhasil diunggah! Manager/Kasir akan segera memverifikasi pembayaran Anda.');
+    }
+}
