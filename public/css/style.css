@@ -142,7 +142,7 @@
         z-index: 999;
         background: transparent !important;
     }
-    
+
     .sticky-top.navbar-dark {
         position: fixed;
         background: var(--dark) !important;
@@ -162,10 +162,10 @@
     animation: imgRotate 50s linear infinite;
 }
 
-@keyframes imgRotate { 
-    100% { 
-        transform: rotate(360deg); 
-    } 
+@keyframes imgRotate {
+    100% {
+        transform: rotate(360deg);
+    }
 }
 
 .breadcrumb-item + .breadcrumb-item::before {
@@ -476,4 +476,67 @@
     margin-right: 0;
     padding-right: 0;
     border-right: none;
+}
+
+
+/*** Navbar Responsive Fix ***/
+
+/* Atur ukuran elemen agar lebih hemat ruang */
+.navbar-dark .navbar-brand h1 {
+    font-size: clamp(1.25rem, 1.7vw, 1.8rem);
+}
+
+.navbar-dark .navbar-nav .nav-link {
+    margin-left: 12px;
+    font-size: 13px;
+}
+
+/* Deteksi lebar kontainer Navbar, bukan hanya ukuran layar */
+.navbar-wrapper {
+    container-type: inline-size;
+    width: 100%;
+    max-width: 100%;
+}
+
+/* Jika ruang Navbar tidak mencukupi, gunakan hamburger */
+@container (max-width: 1200px) {
+
+    .navbar-wrapper .navbar.navbar-expand-lg {
+        flex-wrap: wrap;
+    }
+
+    .navbar-wrapper .navbar.navbar-expand-lg .navbar-toggler {
+        display: block !important;
+        margin-left: auto;
+    }
+
+    .navbar-wrapper .navbar.navbar-expand-lg .navbar-collapse {
+        display: none !important;
+        flex-basis: 100%;
+        width: 100%;
+        margin-top: 15px;
+    }
+
+    .navbar-wrapper .navbar.navbar-expand-lg .navbar-collapse.show {
+        display: flex !important;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .navbar-wrapper .navbar.navbar-expand-lg .navbar-nav {
+        flex-direction: column;
+        width: 100%;
+        padding-right: 0 !important;
+    }
+
+    .navbar-wrapper .navbar.navbar-expand-lg .navbar-nav .nav-link {
+        margin-left: 0;
+        padding: 10px 0;
+        white-space: normal;
+    }
+
+    .navbar-wrapper .navbar.navbar-expand-lg .navbar-collapse > .btn {
+        align-self: flex-start;
+        margin-top: 10px;
+    }
 }

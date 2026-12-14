@@ -30,7 +30,7 @@
 
     <!-- Template Stylesheet -->
     <link href="{{ asset('css/style.css') }}" rel="stylesheet">
-    
+
     <style>
         .badge-promo {
             background-color: #FEA116;
@@ -52,7 +52,7 @@
         <!-- Spinner End -->
 
         <!-- Navbar & Hero Start -->
-        <div class="container-xxl position-relative p-0">
+        <div class="container-xxl position-relative p-0 navbar-wrapper">
             <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4 px-lg-5 py-3 py-lg-0">
                 <a href="{{ route('home') }}" class="navbar-brand p-0">
                     <h1 class="text-primary m-0"><i class="fa fa-utensils me-3"></i>Kedai Agung</h1>
@@ -73,10 +73,10 @@
                             {{-- Menu khusus pengguna yang login --}}
                             @if(Auth::user()->isCustomer())
                                 <a href="{{ route('customer.dashboard') }}" class="nav-item nav-link {{ request()->routeIs('customer.dashboard*') ? 'active' : '' }}">
-                                    <i class="fa fa-user-circle me-1 text-primary"></i> Dashboard Saya
+                                    Dashboard Saya
                                 </a>
                                 <a href="{{ route('order.tracking') }}" class="nav-item nav-link {{ request()->routeIs('order.tracking*') ? 'active' : '' }}">
-                                    <i class="fa fa-search me-1"></i> Lacak Pesanan
+                                    Lacak Pesanan
                                 </a>
                             @endif
 
