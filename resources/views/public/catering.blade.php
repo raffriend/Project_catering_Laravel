@@ -31,7 +31,7 @@
                     <div class="p-4 text-center">
                         <i class="fa fa-3x fa-box text-primary mb-4"></i>
                         <h5>Katering Nasi Kotak</h5>
-                        <p class="text-muted">Kemasan kotak bersih, higienis, rapi, lengkap dengan sendok, tisu, buah, dan air mineral. Sangat cocok untuk rapat kantor, seminar, workshop, pengajian, dan syukuran.</p>
+                        <p class="text-muted">Kemasan kotak bersih &amp; praktis tanpa minimal pemesanan. Pelanggan bebas memilih menu &amp; variasi lauk dari katalog CV. Kedai Agung.</p>
                     </div>
                 </div>
             </div>
@@ -39,9 +39,9 @@
             <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="0.3s">
                 <div class="service-item rounded pt-3 h-100">
                     <div class="p-4 text-center">
-                        <i class="fa fa-3x fa-calendar-alt text-primary mb-4"></i>
-                        <h5>Katering Langganan Harian</h5>
-                        <p class="text-muted">Layanan makan siang rutin untuk kantor, pabrik, sekolah, dan instansi. Menu bervariasi setiap hari agar karyawan tidak bosan, diantar tepat waktu sebelum jam istirahat siang.</p>
+                        <i class="fa fa-3x fa-home text-primary mb-4"></i>
+                        <h5>Katering Rumahan Berkala</h5>
+                        <p class="text-muted">Layanan langganan bulanan atau berkala untuk kebutuhan makan harian keluarga dengan pilihan menu katalog yang variatif dan diantar tepat waktu.</p>
                     </div>
                 </div>
             </div>
@@ -50,8 +50,8 @@
                 <div class="service-item rounded pt-3 h-100">
                     <div class="p-4 text-center">
                         <i class="fa fa-3x fa-concierge-bell text-primary mb-4"></i>
-                        <h5>Prasmanan Acara Besar</h5>
-                        <p class="text-muted">Layanan prasmanan komplit dengan perlengkapan pemanas (chafing dish), piring, staf pelayan, dan aneka stall makanan penutup untuk pernikahan, khitanan, dan gathering akbar.</p>
+                        <h5>Katering Acara (Prasmanan &amp; Tanpa Prasmanan)</h5>
+                        <p class="text-muted">Tersedia penyajian Prasmanan (minimal 100 porsi, 1–2 lauk + opsional minuman) maupun Tanpa Prasmanan (1–2 lauk) untuk rapat, syukuran, dan pesta.</p>
                     </div>
                 </div>
             </div>
@@ -87,13 +87,13 @@
                             </div>
                             <h4 class="card-title fw-bold my-2">{{ $pkg->name }}</h4>
                             <p class="card-text text-muted small mb-3">{{ $pkg->description }}</p>
-                            
+
                             <div class="bg-light p-3 rounded mb-4 flex-grow-1">
                                 <small class="fw-bold d-block mb-2 text-dark border-bottom pb-1">Ketentuan Paket:</small>
                                 <pre class="text-dark small mb-0" style="font-family: inherit; white-space: pre-line; line-height: 1.6;">{{ $pkg->includes }}</pre>
                             </div>
 
-                            <a href="{{ route('order.form', ['order_type' => 'catering_paket', 'package_id' => $pkg->id]) }}" class="btn btn-primary w-100 py-3">
+                            <a href="{{ route('order.form', ['service_type' => 'event', 'serving_type' => 'prasmanan', 'package_id' => $pkg->id]) }}" class="btn btn-primary w-100 py-3">
                                 <i class="fa fa-shopping-cart me-2"></i> Pilih Paket Ini
                             </a>
                         </div>
@@ -130,7 +130,7 @@
                 @endforeach
             </div>
             <div class="text-center">
-                <a href="{{ route('order.form', ['order_type' => 'catering_custom']) }}" class="btn btn-outline-primary py-3 px-5">
+                <a href="{{ route('order.form', ['service_type' => 'event', 'serving_type' => 'nasi_kotak']) }}" class="btn btn-outline-primary py-3 px-5">
                     <i class="fa fa-box me-2"></i>Pesan Katering Nasi Kotak Sekarang
                 </a>
             </div>

@@ -44,14 +44,21 @@ class OrderController extends Controller
 
         $selectedPackageId = $request->query('package_id');
         $selectedMenuId = $request->query('menu_id');
-        $selectedOrderType = $request->query('order_type');
-        if (!in_array($selectedOrderType, ['catering_paket', 'catering_custom'], true)) {
-            $selectedOrderType = $selectedMenuId ? 'catering_custom' : 'catering_paket';
+        $selectedServingType = $request->query('serving_type');
+        if (!in_array($selectedServingType, [Order::SERVING_NASI_KOTAK, Order::SERVING_PRASMANAN, Order::SERVING_TANPA_PRASMANAN], true)) {
+            $legacyOrderType = $request->query('order_type');
+            if ($legacyOrderType === 'catering_paket' || $selectedPackageId) {
+                $selectedServingType = Order::SERVING_PRASMANAN;
+            } else {
+                $selectedServingType = Order::SERVING_NASI_KOTAK;
+            }
         }
 
-        $selectedServiceType = in_array($request->query('service_type'), ['household', 'institution', 'event'])
+        $selectedServiceType = in_array($request->query('service_type'), [Order::SERVICE_HOUSEHOLD, Order::SERVICE_EVENT], true)
             ? $request->query('service_type')
-            : 'household';
+            : Order::SERVICE_HOUSEHOLD;
+
+        $pricingConfig = config('catering.pricing');
 
         $activePromos = Promotion::where('is_active', true)
             ->whereDate('start_date', '<=', Carbon::today())
@@ -65,8 +72,9 @@ class OrderController extends Controller
             'menus',
             'selectedPackageId',
             'selectedMenuId',
-            'selectedOrderType',
+            'selectedServingType',
             'selectedServiceType',
+            'pricingConfig',
             'activePromos',
             'currentUser'
         ));
@@ -85,8 +93,8 @@ class OrderController extends Controller
         }
 
         $validated = $request->validate([
-            'catering_service_type' => 'required|in:household,institution,event',
-            'order_type' => 'required|in:catering_paket,catering_custom',
+            'catering_service_type' => 'required|in:household,event',
+            'serving_type' => 'required|in:nasi_kotak,prasmanan,tanpa_prasmanan',
             'customer_name' => 'required|string|max:255',
             'customer_phone' => 'required|string|max:25',
             'customer_email' => 'nullable|email|max:255',
@@ -101,44 +109,44 @@ class OrderController extends Controller
             'delivery_time' => 'required',
             'notes' => 'nullable|string|max:1000',
 
-            // Spesifik Layanan Rumah Tangga
+            // Spesifik Katering Rumahan
             'subscription_period' => 'required_if:catering_service_type,household|nullable|string|max:100',
+            'schedule_info' => 'nullable|string|max:255',
 
-            // Spesifik Layanan Instansi
-            'institution_name' => 'required_if:catering_service_type,institution|nullable|string|max:255',
-            'pic_name' => 'required_if:catering_service_type,institution|nullable|string|max:255',
-            'schedule_info' => 'required_if:catering_service_type,institution|nullable|string|max:255',
-
-            // Spesifik Layanan Acara
+            // Spesifik Katering Acara
             'event_type' => 'required_if:catering_service_type,event|nullable|string|max:255',
 
-            // Paket Katering Prasmanan
-            'package_id' => 'required_if:order_type,catering_paket|nullable|exists:catering_packages,id',
-            'package_quantity' => 'required_if:order_type,catering_paket|nullable|integer|min:1',
+            // Penyajian Prasmanan & Tanpa Prasmanan
+            'lauk_count' => 'required_if:serving_type,prasmanan,tanpa_prasmanan|nullable|integer|in:1,2',
+            'serving_quantity' => 'required_if:serving_type,prasmanan,tanpa_prasmanan|nullable|integer|min:1',
+            'lauk_menu_ids' => 'required_if:serving_type,prasmanan,tanpa_prasmanan|nullable|array',
+            'lauk_menu_ids.*' => 'nullable|exists:menus,id',
+            'lauk_variants' => 'nullable|array',
+            'lauk_variants.*' => 'nullable|string|max:120',
+            'include_drink' => 'nullable|boolean',
 
-            // Katering Nasi Kotak / Menu Pilihan
-            'menu_ids' => 'required_if:order_type,catering_custom|nullable|array',
+            // Penyajian Nasi Kotak (pilihan dari katalog menu)
+            'menu_ids' => 'required_if:serving_type,nasi_kotak|nullable|array',
             'menu_ids.*' => 'exists:menus,id',
-            'menu_quantities' => 'required_if:order_type,catering_custom|nullable|array',
+            'menu_quantities' => 'required_if:serving_type,nasi_kotak|nullable|array',
             'menu_quantities.*' => 'integer|min:0',
             'menu_variants' => 'nullable|array',
             'menu_variants.*' => 'nullable|string|max:120',
         ], [
-            'catering_service_type.required' => 'Jenis layanan katering wajib dipilih.',
-            'catering_service_type.in' => 'Jenis layanan katering tidak valid.',
+            'catering_service_type.required' => 'Jenis katering wajib dipilih.',
+            'catering_service_type.in' => 'Jenis katering tidak valid.',
+            'serving_type.required' => 'Jenis penyajian wajib dipilih.',
+            'serving_type.in' => 'Jenis penyajian tidak valid.',
             'customer_name.required' => 'Nama pemesan wajib diisi.',
             'customer_phone.required' => 'Nomor HP/WhatsApp wajib diisi.',
             'delivery_address.required' => 'Alamat pengiriman wajib diisi.',
             'delivery_date.required' => 'Tanggal kebutuhan wajib diisi.',
             'delivery_date.after_or_equal' => 'Tanggal kebutuhan minimal hari ini.',
             'delivery_time.required' => 'Jam penyerahan wajib ditentukan.',
-            'subscription_period.required_if' => 'Periode langganan wajib diisi untuk katering rumah tangga.',
-            'institution_name.required_if' => 'Nama instansi wajib diisi untuk katering instansi.',
-            'pic_name.required_if' => 'Nama penanggung jawab wajib diisi untuk katering instansi.',
-            'schedule_info.required_if' => 'Informasi jadwal katering wajib diisi untuk katering instansi.',
-            'event_type.required_if' => 'Jenis acara wajib diisi untuk katering acara.',
-            'package_id.required_if' => 'Silakan pilih salah satu paket katering.',
-            'package_quantity.required_if' => 'Tentukan jumlah porsi katering.',
+            'subscription_period.required_if' => 'Periode langganan wajib diisi untuk Katering Rumahan.',
+            'event_type.required_if' => 'Jenis acara wajib diisi untuk Katering Acara.',
+            'lauk_count.required_if' => 'Pilih jumlah lauk (1 atau 2 lauk).',
+            'serving_quantity.required_if' => 'Tentukan jumlah porsi katering.',
         ]);
 
         return DB::transaction(function () use ($request, $validated, $metodePenyerahan) {
@@ -162,40 +170,25 @@ class OrderController extends Controller
                 $customer->update(['user_id' => $user->id]);
             }
 
+            $pricingConfig = config('catering.pricing');
+            $rumahanMode = $pricingConfig['rumahan_pricing_mode'] ?? 'normal_menu';
+            $useServingTariff = ($validated['catering_service_type'] === Order::SERVICE_EVENT)
+                || ($rumahanMode === 'serving_tariff');
+
+            $servingType = $validated['serving_type'];
+            $servingConfig = $pricingConfig['servings'][$servingType] ?? [];
+
             $subtotal = 0;
             $totalQuantity = 0;
             $itemsData = [];
+            $laukCount = null;
+            $includeDrink = false;
+            $orderType = 'catering_custom';
 
-            if ($validated['order_type'] === 'catering_paket') {
-                $package = CateringPackage::where('id', $validated['package_id'])
-                    ->where('is_active', true)
-                    ->first();
-
-                if (!$package) {
-                    return back()->withInput()->with('error', 'Paket katering yang dipilih sedang tidak tersedia.');
-                }
-
-                $qty = (int) $validated['package_quantity'];
-                if ($qty < $package->min_order) {
-                    return back()->withInput()->with('error', "Minimal pemesanan untuk {$package->name} adalah {$package->min_order} porsi.");
-                }
-
-                $itemSubtotal = (float) $package->price_per_package * $qty;
-                $subtotal += $itemSubtotal;
-                $totalQuantity += $qty;
-
-                $itemsData[] = [
-                    'catering_package_id' => $package->id,
-                    'menu_id' => null,
-                    'item_name' => $package->name,
-                    'variant' => null,
-                    'unit_price' => $package->price_per_package,
-                    'quantity' => $qty,
-                    'subtotal' => $itemSubtotal,
-                    'notes' => $package->isPrasmanan() ? 'Katering Prasmanan' : 'Paket Katering Lengkap',
-                ];
-            } else {
+            if ($servingType === Order::SERVING_NASI_KOTAK) {
+                $nasiKotakTariff = (float) ($servingConfig['price_per_portion'] ?? 23000);
                 $submittedIds = array_unique($request->input('menu_ids', []));
+
                 foreach ($submittedIds as $menuId) {
                     $qty = (int) ($request->input("menu_quantities.{$menuId}", 0));
                     if ($qty <= 0) {
@@ -218,7 +211,8 @@ class OrderController extends Controller
                         $selectedVariant = $rawVariant;
                     }
 
-                    $itemSubtotal = (float) $menu->price * $qty;
+                    $unitPrice = $useServingTariff ? $nasiKotakTariff : (float) $menu->price;
+                    $itemSubtotal = $unitPrice * $qty;
                     $subtotal += $itemSubtotal;
                     $totalQuantity += $qty;
 
@@ -227,12 +221,81 @@ class OrderController extends Controller
                         'menu_id' => $menu->id,
                         'item_name' => $menu->name,
                         'variant' => $selectedVariant,
-                        'unit_price' => $menu->price,
+                        'unit_price' => $unitPrice,
                         'quantity' => $qty,
                         'subtotal' => $itemSubtotal,
-                        'notes' => $menu->is_nasi_kotak ? 'Katering Nasi Kotak' : null,
+                        'notes' => 'Nasi Kotak',
                     ];
                 }
+            } else {
+                // Prasmanan atau Tanpa Prasmanan (1 atau 2 lauk dari katalog menus)
+                $orderType = 'catering_paket';
+                $laukCount = (int) ($validated['lauk_count'] ?? 1);
+                $qty = (int) ($validated['serving_quantity'] ?? 0);
+                $minOrder = (int) ($servingConfig['min_order'] ?? 1);
+
+                if ($qty < $minOrder) {
+                    $servingLabel = $servingConfig['label'] ?? ucfirst(str_replace('_', ' ', $servingType));
+                    return back()->withInput()->with('error', "Minimal pemesanan untuk {$servingLabel} adalah {$minOrder} porsi.");
+                }
+
+                $rawLaukIds = array_values($request->input('lauk_menu_ids', []));
+                $rawLaukVariants = array_values($request->input('lauk_variants', []));
+                $selectedLaukMenus = [];
+                $laukDescriptions = [];
+
+                for ($i = 0; $i < $laukCount; $i++) {
+                    $menuId = $rawLaukIds[$i] ?? null;
+                    if (empty($menuId)) {
+                        return back()->withInput()->with('error', 'Silakan lengkapi pilihan menu lauk sesuai jumlah lauk yang dipilih.');
+                    }
+
+                    $menu = Menu::with('category')->findOrFail($menuId);
+                    if (!$menu->is_available || ($menu->category && !$menu->category->is_active)) {
+                        return back()->withInput()->with('error', "Menu {$menu->name} sedang tidak tersedia.");
+                    }
+
+                    $variantText = trim((string) ($rawLaukVariants[$i] ?? ''));
+                    if ($menu->hasVariants()) {
+                        if ($variantText === '' || !in_array($variantText, $menu->variant_list, true)) {
+                            return back()->withInput()->with('error', "Silakan pilih variasi untuk lauk {$menu->name}.");
+                        }
+                    } else {
+                        $variantText = '';
+                    }
+
+                    $selectedLaukMenus[] = $menu;
+                    $laukDescriptions[] = $variantText !== '' ? "{$menu->name} ({$variantText})" : $menu->name;
+                }
+
+                $includeDrink = ($servingType === Order::SERVING_PRASMANAN) && $request->boolean('include_drink');
+                $drinkAddon = $includeDrink ? (float) ($servingConfig['drink_addon_price'] ?? 5000) : 0;
+
+                if ($useServingTariff) {
+                    $basePortionPrice = (float) ($servingConfig['prices_by_lauk'][$laukCount] ?? 0);
+                } else {
+                    $basePortionPrice = collect($selectedLaukMenus)->sum(fn (Menu $m) => (float) $m->price);
+                }
+
+                $unitPrice = $basePortionPrice + $drinkAddon;
+                $itemSubtotal = $unitPrice * $qty;
+                $subtotal += $itemSubtotal;
+                $totalQuantity += $qty;
+
+                $servingLabel = $servingConfig['label'] ?? ucfirst(str_replace('_', ' ', $servingType));
+                $itemName = "{$servingLabel} ({$laukCount} Lauk)" . ($includeDrink ? ' + Minuman' : '');
+
+                // Simpan 1 baris utama di order_items agar rekap produksi tidak terhitung ganda
+                $itemsData[] = [
+                    'catering_package_id' => null,
+                    'menu_id' => $selectedLaukMenus[0]->id,
+                    'item_name' => $itemName,
+                    'variant' => implode(' + ', $laukDescriptions),
+                    'unit_price' => $unitPrice,
+                    'quantity' => $qty,
+                    'subtotal' => $itemSubtotal,
+                    'notes' => $includeDrink ? 'Termasuk tambahan minuman prasmanan' : $servingLabel,
+                ];
             }
 
             if ($subtotal <= 0 || empty($itemsData)) {
@@ -280,22 +343,25 @@ class OrderController extends Controller
                 $attempts++;
                 $orderNumber = Order::generateUniqueOrderNumber(null, $attempts - 1);
                 try {
-                    $order = DB::transaction(function () use ($orderNumber, $customer, $user, $validated, $deliveryAddress, $subtotal, $discountAmount, $finalAmount, $matchedPromotion, $bonusInfo, $metodePenyerahan) {
+                    $order = DB::transaction(function () use ($orderNumber, $customer, $user, $validated, $orderType, $servingType, $laukCount, $includeDrink, $deliveryAddress, $subtotal, $discountAmount, $finalAmount, $matchedPromotion, $bonusInfo, $metodePenyerahan) {
                         return Order::create([
                             'order_number' => $orderNumber,
                             'customer_id' => $customer->id,
                             'user_id' => $user->id,
-                            'order_type' => $validated['order_type'],
+                            'order_type' => $orderType,
+                            'serving_type' => $servingType,
+                            'lauk_count' => $laukCount,
+                            'include_drink' => $includeDrink,
                             'catering_service_type' => $validated['catering_service_type'],
                             'customer_name' => $validated['customer_name'],
-                            'institution_name' => $validated['catering_service_type'] === 'institution' ? ($validated['institution_name'] ?? null) : null,
-                            'pic_name' => $validated['catering_service_type'] === 'institution' ? ($validated['pic_name'] ?? null) : null,
+                            'institution_name' => null,
+                            'pic_name' => null,
                             'customer_phone' => $validated['customer_phone'],
                             'delivery_address' => $deliveryAddress,
                             'delivery_date' => $validated['delivery_date'],
                             'delivery_time' => $validated['delivery_time'],
                             'subscription_period' => $validated['catering_service_type'] === 'household' ? ($validated['subscription_period'] ?? null) : null,
-                            'schedule_info' => $validated['catering_service_type'] === 'institution' ? ($validated['schedule_info'] ?? null) : null,
+                            'schedule_info' => $validated['catering_service_type'] === 'household' ? ($validated['schedule_info'] ?? null) : null,
                             'event_type' => $validated['catering_service_type'] === 'event' ? ($validated['event_type'] ?? null) : null,
                             'subtotal' => $subtotal,
                             'discount_amount' => $discountAmount,

@@ -68,9 +68,18 @@ class Order extends Model
     public const SERVICE_EVENT = 'event';
 
     public const SERVICE_TYPES = [
-        self::SERVICE_HOUSEHOLD => 'Katering Rumah Tangga',
-        self::SERVICE_INSTITUTION => 'Katering Instansi',
+        self::SERVICE_HOUSEHOLD => 'Katering Rumahan',
         self::SERVICE_EVENT => 'Katering Acara',
+    ];
+
+    public const SERVING_NASI_KOTAK = 'nasi_kotak';
+    public const SERVING_PRASMANAN = 'prasmanan';
+    public const SERVING_TANPA_PRASMANAN = 'tanpa_prasmanan';
+
+    public const SERVING_TYPES = [
+        self::SERVING_NASI_KOTAK => 'Nasi Kotak',
+        self::SERVING_PRASMANAN => 'Prasmanan',
+        self::SERVING_TANPA_PRASMANAN => 'Tanpa Prasmanan',
     ];
 
     protected $fillable = [
@@ -78,6 +87,9 @@ class Order extends Model
         'customer_id',
         'user_id',
         'order_type',
+        'serving_type',
+        'lauk_count',
+        'include_drink',
         'catering_service_type',
         'customer_name',
         'institution_name',
@@ -112,6 +124,8 @@ class Order extends Model
     {
         return [
             'delivery_date' => 'date',
+            'lauk_count' => 'integer',
+            'include_drink' => 'boolean',
             'subtotal' => 'decimal:2',
             'discount_amount' => 'decimal:2',
             'total_amount' => 'decimal:2',
@@ -329,16 +343,42 @@ class Order extends Model
 
     public function getServiceTypeLabelAttribute(): string
     {
+        if ($this->catering_service_type === self::SERVICE_INSTITUTION) {
+            return 'Katering Instansi';
+        }
+
         return self::SERVICE_TYPES[$this->catering_service_type] ?? '-';
     }
 
     public function getServiceTypeBadgeAttribute(): string
     {
         return match($this->catering_service_type) {
-            self::SERVICE_HOUSEHOLD => '<span class="badge bg-success"><i class="fa fa-home me-1"></i>Rumah Tangga</span>',
-            self::SERVICE_INSTITUTION => '<span class="badge bg-warning text-dark"><i class="fa fa-building me-1"></i>Instansi</span>',
-            self::SERVICE_EVENT => '<span class="badge bg-purple text-white" style="background-color:#6f42c1;"><i class="fa fa-calendar-check me-1"></i>Acara</span>',
+            self::SERVICE_HOUSEHOLD => '<span class="badge bg-success"><i class="fa fa-home me-1"></i>Katering Rumahan</span>',
+            self::SERVICE_INSTITUTION => '<span class="badge bg-warning text-dark"><i class="fa fa-building me-1"></i>Instansi (Lama)</span>',
+            self::SERVICE_EVENT => '<span class="badge bg-purple text-white" style="background-color:#6f42c1;"><i class="fa fa-calendar-check me-1"></i>Katering Acara</span>',
             default => '<span class="badge bg-secondary">Umum</span>',
+        };
+    }
+
+    public function getServingTypeLabelAttribute(): string
+    {
+        return self::SERVING_TYPES[$this->serving_type] ?? '-';
+    }
+
+    public function getServingTypeBadgeAttribute(): string
+    {
+        if (!$this->serving_type) {
+            return '';
+        }
+
+        $laukText = $this->lauk_count ? " ({$this->lauk_count} Lauk)" : '';
+        $drinkText = $this->include_drink ? ' + Minum' : '';
+
+        return match ($this->serving_type) {
+            self::SERVING_NASI_KOTAK => '<span class="badge bg-primary"><i class="fa fa-box me-1"></i>Nasi Kotak</span>',
+            self::SERVING_PRASMANAN => '<span class="badge bg-warning text-dark"><i class="fa fa-concierge-bell me-1"></i>Prasmanan' . $laukText . $drinkText . '</span>',
+            self::SERVING_TANPA_PRASMANAN => '<span class="badge bg-info text-dark"><i class="fa fa-utensils me-1"></i>Tanpa Prasmanan' . $laukText . '</span>',
+            default => '<span class="badge bg-secondary">' . e($this->serving_type) . '</span>',
         };
     }
 

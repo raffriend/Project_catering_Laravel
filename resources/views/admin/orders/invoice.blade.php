@@ -36,6 +36,10 @@
                 Status Pesanan: {!! $order->status_badge !!}
                 Status Bayar: {!! $order->payment_status_badge !!}
             </div>
+            <div class="mt-1">
+                {!! $order->service_type_badge !!}
+                {!! $order->serving_type_badge ?: $order->order_type_badge !!}
+            </div>
         </div>
     </div>
 

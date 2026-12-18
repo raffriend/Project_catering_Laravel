@@ -10,16 +10,27 @@
         <div class="card border-0 shadow-sm rounded-3 p-4 mb-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="fw-bold mb-0"><i class="fa fa-receipt text-primary me-2"></i>Item Pesanan Katering</h5>
-                <div class="d-flex gap-2">
+                <div class="d-flex flex-wrap gap-2">
                     {!! $order->service_type_badge !!}
-                    {!! $order->order_type_badge !!}
+                    {!! $order->serving_type_badge ?: $order->order_type_badge !!}
                 </div>
             </div>
 
-            @if($order->catering_service_type)
+            @if($order->catering_service_type || $order->serving_type)
                 <div class="alert alert-light border small mb-3">
                     <div class="row g-2">
-                        <div class="col-md-6"><strong>Jenis Layanan:</strong> {{ $order->service_type_label }}</div>
+                        @if($order->catering_service_type)
+                            <div class="col-md-6"><strong>Jenis Katering:</strong> {{ $order->service_type_label }}</div>
+                        @endif
+                        @if($order->serving_type)
+                            <div class="col-md-6"><strong>Jenis Penyajian:</strong> {{ $order->serving_type_label }}</div>
+                        @endif
+                        @if($order->lauk_count)
+                            <div class="col-md-6"><strong>Jumlah Lauk:</strong> {{ $order->lauk_count }} Lauk</div>
+                        @endif
+                        @if($order->serving_type === \App\Models\Order::SERVING_PRASMANAN)
+                            <div class="col-md-6"><strong>Tambahan Minuman:</strong> {{ $order->include_drink ? 'Ya (+ Minuman Prasmanan)' : 'Tidak' }}</div>
+                        @endif
                         @if($order->institution_name)
                             <div class="col-md-6"><strong>Instansi:</strong> {{ $order->institution_name }}</div>
                         @endif

@@ -111,7 +111,10 @@
                             <tr>
                                 <td>
                                     <strong class="text-primary">{{ $order->order_number }}</strong>
-                                    <div class="mt-1">{!! $order->service_type_badge !!}</div>
+                                    <div class="mt-1 d-flex flex-wrap gap-1">
+                                        {!! $order->service_type_badge !!}
+                                        {!! $order->serving_type_badge !!}
+                                    </div>
                                 </td>
                                 <td>
                                     <strong>{{ $order->delivery_date ? $order->delivery_date->format('d/m/Y') : '-' }}</strong>
@@ -122,6 +125,9 @@
                                         @foreach($order->items as $item)
                                             <li>
                                                 <strong>{{ $item->quantity }}x</strong> {{ $item->item_name }}
+                                                @if($item->variant)
+                                                    <span class="badge bg-info text-dark">{{ $item->variant }}</span>
+                                                @endif
                                                 @if($item->notes)
                                                     <span class="text-muted fst-italic">({{ $item->notes }})</span>
                                                 @endif

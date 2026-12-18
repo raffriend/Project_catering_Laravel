@@ -83,7 +83,13 @@
 
                 <!-- Invoice Details Card -->
                 <div class="card border-0 shadow-sm rounded-3 p-4 mb-4">
-                    <h5 class="fw-bold mb-4 border-bottom pb-2"><i class="fa fa-file-invoice text-primary me-2"></i>Rincian Tagihan Katering</h5>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 border-bottom pb-2">
+                        <h5 class="fw-bold mb-0"><i class="fa fa-file-invoice text-primary me-2"></i>Rincian Tagihan Katering</h5>
+                        <div class="d-flex flex-wrap gap-1">
+                            {!! $order->service_type_badge !!}
+                            {!! $order->serving_type_badge ?: $order->order_type_badge !!}
+                        </div>
+                    </div>
 
                     <div class="row mb-4">
                         <div class="col-sm-6 mb-3 mb-sm-0">

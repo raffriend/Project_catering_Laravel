@@ -156,29 +156,5 @@
 </div>
 <!-- Menu Section End -->
 
-<!-- Daily Menu Highlight Section -->
-@if($dailyMenus->count() > 0)
-<div class="container-xxl py-5 bg-light">
-    <div class="container">
-        <div class="text-center mb-5">
-            <span class="badge bg-primary px-3 py-2 text-uppercase mb-2">Selalu Tersedia</span>
-            <h2 class="fw-bold">Menu Katering Harian</h2>
-            <p class="text-muted">Menu siap saji yang selalu tersedia setiap hari mulai pukul 08.00 pagi</p>
-        </div>
-        <div class="row g-3">
-            @foreach($dailyMenus as $daily)
-                <div class="col-md-3 col-sm-6">
-                    <div class="card h-100 border-0 shadow-sm rounded-3 text-center p-3">
-                        <img src="{{ asset($daily->image ?? 'img/menu-1.jpg') }}" class="rounded mx-auto mb-3" style="width: 80px; height: 80px; object-fit: cover;" alt="{{ $daily->name }}">
-                        <h6 class="fw-bold mb-1">{{ $daily->name }}</h6>
-                        <strong class="text-primary mb-2 d-block">{{ $daily->formatted_price }}</strong>
-                        <span class="badge bg-success bg-opacity-10 text-success small">Tersedia Setiap Hari</span>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-    </div>
-</div>
-@endif
 @endsection
 

@@ -99,10 +99,10 @@
                 <h5 class="section-title ff-secondary text-start text-primary fw-normal">Tentang Kami</h5>
                 <h1 class="mb-4">Selamat Datang di <i class="fa fa-utensils text-primary me-2"></i>CV. Kedai Agung</h1>
                 <p class="mb-4">
-                    CV. Kedai Agung adalah badan usaha jasa boga yang bergerak di bidang layanan katering terpercaya. Kami berdedikasi menyajikan makanan lezat, bergizi, halal, dan higienis untuk pelanggan rumah tangga, acara khusus, serta berbagai instansi swasta dan pemerintah.
+                    CV. Kedai Agung adalah layanan jasa boga katering terpercaya yang menyajikan hidangan lezat, bergizi, halal, dan higienis untuk kebutuhan <strong>Katering Rumahan</strong> (langganan bulanan/berkala) maupun <strong>Katering Acara</strong>.
                 </p>
                 <p class="mb-4">
-                    Mulai dari sarapan pagi bergizi, masakan basah berkuah kaldu gurih, aneka lauk pauk padang & nusantara, hingga paket katering nasi kotak untuk rapat, seminar, dan pesta pernikahan.
+                    Pelanggan dapat memilih penyajian <strong>Nasi Kotak</strong>, <strong>Prasmanan</strong> (1 atau 2 lauk + opsional minuman), maupun <strong>Tanpa Prasmanan</strong> dengan kebebasan memilih menu langsung dari katalog kami.
                 </p>
                 <div class="row g-4 mb-4">
                     <div class="col-sm-6">
