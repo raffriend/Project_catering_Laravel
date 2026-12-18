@@ -40,12 +40,12 @@
         <div class="card stat-card bg-white p-4">
             <div class="d-flex align-items-center justify-content-between">
                 <div>
-                    <span class="text-muted small fw-bold text-uppercase">Dapur & Pengiriman</span>
-                    <h3 class="fw-bold mb-0 text-info mt-1">{{ number_format(($roleCounts['cook'] ?? 0) + ($roleCounts['delivery'] ?? 0)) }}</h3>
-                    <small class="text-muted">Cook: {{ $roleCounts['cook'] ?? 0 }} | Delivery: {{ $roleCounts['delivery'] ?? 0 }}</small>
+                    <span class="text-muted small fw-bold text-uppercase">Pesanan &amp; Pembayaran</span>
+                    <h3 class="fw-bold mb-0 text-info mt-1">{{ number_format($cashierPendingOrders + $cashierPendingPaymentsCount) }}</h3>
+                    <small class="text-muted">Pending: {{ $cashierPendingOrders }} | Bayar: {{ $cashierPendingPaymentsCount }}</small>
                 </div>
                 <div class="rounded-circle p-3 bg-info bg-opacity-10 text-info">
-                    <i class="fa fa-utensils fa-2x"></i>
+                    <i class="fa fa-cash-register fa-2x"></i>
                 </div>
             </div>
         </div>
@@ -55,14 +55,14 @@
         <div class="card stat-card bg-white p-4">
             <div class="d-flex align-items-center justify-content-between">
                 <div>
-                    <span class="text-muted small fw-bold text-uppercase">Admin, Kasir & Instansi</span>
-                    <h3 class="fw-bold mb-0 text-dark mt-1">{{ number_format(($roleCounts['admin'] ?? 0) + ($roleCounts['cashier'] ?? 0) + ($roleCounts['instansi_admin'] ?? 0)) }}</h3>
+                    <span class="text-muted small fw-bold text-uppercase">Produksi &amp; Pengantaran</span>
+                    <h3 class="fw-bold mb-0 text-dark mt-1">{{ number_format($cookConfirmedOrders + $cookProcessingOrders + $deliveryReadyOrders + $deliveryOnWayOrders) }}</h3>
                     <small class="text-muted">
-                        Admin: {{ $roleCounts['admin'] ?? 0 }} | Kasir: {{ $roleCounts['cashier'] ?? 0 }} | Instansi: {{ $roleCounts['instansi_admin'] ?? 0 }}
+                        Dapur: {{ $cookConfirmedOrders + $cookProcessingOrders }} | Antar: {{ $deliveryReadyOrders + $deliveryOnWayOrders }}
                     </small>
                 </div>
                 <div class="rounded-circle p-3 bg-warning bg-opacity-10 text-warning">
-                    <i class="fa fa-user-tie fa-2x"></i>
+                    <i class="fa fa-utensils fa-2x"></i>
                 </div>
             </div>
         </div>
@@ -117,13 +117,9 @@
                 <strong class="text-primary">{{ number_format($cookProcessingOrders) }} pesanan</strong>
             </div>
             <div class="mt-auto">
-                @if(Auth::user()->isOwner())
-                    <a href="{{ route('cook.dashboard') }}" class="btn btn-sm btn-primary">
-                        <i class="fa fa-fire me-1"></i> Cook Dashboard
-                    </a>
-                @else
-                    <span class="text-muted small"><i class="fa fa-info-circle me-1"></i> Akses khusus Owner / Cook</span>
-                @endif
+                <a href="{{ route('employee.dashboard') }}#bagian-produksi" class="btn btn-sm btn-primary">
+                    <i class="fa fa-fire me-1"></i> Panel Produksi
+                </a>
             </div>
         </div>
     </div>
@@ -146,13 +142,9 @@
                 <strong class="text-success">{{ number_format($deliveryOnWayOrders) }} pesanan</strong>
             </div>
             <div class="mt-auto">
-                @if(Auth::user()->isOwner())
-                    <a href="{{ route('delivery.dashboard') }}" class="btn btn-sm btn-success">
-                        <i class="fa fa-truck me-1"></i> Delivery Dashboard
-                    </a>
-                @else
-                    <span class="text-muted small"><i class="fa fa-info-circle me-1"></i> Akses khusus Owner / Delivery</span>
-                @endif
+                <a href="{{ route('employee.dashboard') }}#bagian-pengantaran" class="btn btn-sm btn-success">
+                    <i class="fa fa-truck me-1"></i> Panel Pengantaran
+                </a>
             </div>
         </div>
     </div>
@@ -173,19 +165,19 @@
     </div>
 
     <div class="row g-4">
-        <!-- Tugas Kasir -->
+        <!-- Tugas Pesanan & Pembayaran -->
         <div class="col-lg-4">
             <div class="border rounded-3 p-3 h-100 bg-light">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="badge bg-info text-dark">Kasir (cashier)</span>
+                    <span class="badge bg-info text-dark">Karyawan — Pesanan &amp; Bayar</span>
                     <small class="text-muted">{{ $cashierPendingPaymentsCount }} bukti bayar pending</small>
                 </div>
                 <div class="small mb-2">
-                    <strong>Petugas Aktif:</strong>
-                    @if(($divisionStaff['cashier'] ?? collect())->isNotEmpty())
-                        {{ $divisionStaff['cashier']->pluck('name')->implode(', ') }}
+                    <strong>Karyawan Aktif:</strong>
+                    @if(($divisionStaff['employee'] ?? collect())->isNotEmpty())
+                        {{ $divisionStaff['employee']->pluck('name')->implode(', ') }}
                     @else
-                        <span class="text-muted">Belum ada staf kasir aktif</span>
+                        <span class="text-muted">Belum ada karyawan aktif</span>
                     @endif
                 </div>
                 <p class="small text-muted mb-2">Tugas: Konfirmasi pesanan masuk (`menunggu_konfirmasi`) &amp; verifikasi pembayaran (`belum_bayar`/`dp`).</p>
@@ -205,19 +197,19 @@
             </div>
         </div>
 
-        <!-- Tugas Cook -->
+        <!-- Tugas Produksi & Persiapan -->
         <div class="col-lg-4">
             <div class="border rounded-3 p-3 h-100 bg-light">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="badge bg-primary">Dapur / Cook (cook)</span>
+                    <span class="badge bg-primary">Karyawan — Produksi</span>
                     <small class="text-muted">{{ $cookConfirmedOrders + $cookProcessingOrders }} pesanan</small>
                 </div>
                 <div class="small mb-2">
-                    <strong>Petugas Aktif:</strong>
-                    @if(($divisionStaff['cook'] ?? collect())->isNotEmpty())
-                        {{ $divisionStaff['cook']->pluck('name')->implode(', ') }}
+                    <strong>Karyawan Aktif:</strong>
+                    @if(($divisionStaff['employee'] ?? collect())->isNotEmpty())
+                        {{ $divisionStaff['employee']->pluck('name')->implode(', ') }}
                     @else
-                        <span class="text-muted">Belum ada staf dapur aktif</span>
+                        <span class="text-muted">Belum ada karyawan aktif</span>
                     @endif
                 </div>
                 <p class="small text-muted mb-2">Tugas: Memasak &amp; menyiapkan pesanan berstatus `dikonfirmasi` dan `diproses`.</p>
@@ -239,19 +231,19 @@
             </div>
         </div>
 
-        <!-- Tugas Delivery -->
+        <!-- Tugas Pengantaran & Pengambilan -->
         <div class="col-lg-4">
             <div class="border rounded-3 p-3 h-100 bg-light">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="badge bg-success">Pengiriman (delivery)</span>
+                    <span class="badge bg-success">Karyawan — Pengantaran</span>
                     <small class="text-muted">{{ $deliveryReadyOrders + $deliveryOnWayOrders }} pesanan</small>
                 </div>
                 <div class="small mb-2">
-                    <strong>Petugas Aktif:</strong>
-                    @if(($divisionStaff['delivery'] ?? collect())->isNotEmpty())
-                        {{ $divisionStaff['delivery']->pluck('name')->implode(', ') }}
+                    <strong>Karyawan Aktif:</strong>
+                    @if(($divisionStaff['employee'] ?? collect())->isNotEmpty())
+                        {{ $divisionStaff['employee']->pluck('name')->implode(', ') }}
                     @else
-                        <span class="text-muted">Belum ada staf pengiriman aktif</span>
+                        <span class="text-muted">Belum ada karyawan aktif</span>
                     @endif
                 </div>
                 <p class="small text-muted mb-2">Tugas: Mengantar pesanan metode `antar` berstatus `siap` dan `sedang_diantar`.</p>

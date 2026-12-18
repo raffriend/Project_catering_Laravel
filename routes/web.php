@@ -18,6 +18,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Cook\DashboardController as CookDashboardController;
 use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
 use App\Http\Controllers\Delivery\DashboardController as DeliveryDashboardController;
+use App\Http\Controllers\Employee\DashboardController as EmployeeDashboardController;
 use App\Http\Controllers\Instansi\DashboardController as InstansiDashboardController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Public\HomeController;
@@ -88,7 +89,10 @@ Route::prefix('customer')->as('customer.')->middleware(['auth', 'customer'])->gr
 |--------------------------------------------------------------------------
 */
 Route::prefix('admin')->as('admin.')->middleware(['auth', 'admin'])->group(function () {
-    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    // Dashboard Pemilik (Khusus Owner)
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])
+        ->middleware('owner')
+        ->name('dashboard');
 
     // Modul Karyawan (Dashboard Operasional Karyawan — menggantikan POS Ampera)
     Route::get('/karyawan', [AdminAmperaController::class, 'index'])->name('karyawan.index');
@@ -150,31 +154,36 @@ Route::prefix('admin/activity-logs')->as('admin.activity-logs.')->middleware(['a
 
 /*
 |--------------------------------------------------------------------------
-| Cook / Karyawan Memasak Protected Routes
+| Employee / Karyawan Protected Routes (Gabungan Kasir, Cook, Delivery)
 |--------------------------------------------------------------------------
 */
-Route::prefix('cook')->as('cook.')->middleware(['auth', 'cook'])->group(function () {
-    Route::get('/dashboard', [CookDashboardController::class, 'index'])->name('dashboard');
-    Route::patch('/orders/{order}/status', [CookDashboardController::class, 'updateStatus'])->name('orders.status');
+Route::prefix('employee')->as('employee.')->middleware(['auth', 'employee'])->group(function () {
+    Route::get('/dashboard', [EmployeeDashboardController::class, 'index'])->name('dashboard');
+    Route::patch('/orders/{order}/status', [EmployeeDashboardController::class, 'updateStatus'])->name('orders.status');
 });
 
 /*
 |--------------------------------------------------------------------------
-| Delivery / Pengiriman Protected Routes
+| Legacy Cook & Delivery Routes (Redirect ke Panel Karyawan Terpadu)
 |--------------------------------------------------------------------------
 */
-Route::prefix('delivery')->as('delivery.')->middleware(['auth', 'delivery'])->group(function () {
-    Route::get('/dashboard', [DeliveryDashboardController::class, 'index'])->name('dashboard');
+Route::prefix('cook')->as('cook.')->middleware(['auth', 'employee'])->group(function () {
+    Route::get('/dashboard', fn () => redirect()->route('employee.dashboard', [], 302)->withFragment('bagian-produksi'))->name('dashboard');
+    Route::patch('/orders/{order}/status', [CookDashboardController::class, 'updateStatus'])->name('orders.status');
+});
+
+Route::prefix('delivery')->as('delivery.')->middleware(['auth', 'employee'])->group(function () {
+    Route::get('/dashboard', fn () => redirect()->route('employee.dashboard', [], 302)->withFragment('bagian-pengantaran'))->name('dashboard');
     Route::patch('/orders/{order}/status', [DeliveryDashboardController::class, 'updateStatus'])->name('orders.status');
 });
 
 /*
 |--------------------------------------------------------------------------
-| Admin Instansi Protected Routes
+| Legacy Instansi Route (Redirect ke Dashboard Pelanggan)
 |--------------------------------------------------------------------------
 */
-Route::prefix('instansi')->as('instansi.')->middleware(['auth', 'instansi'])->group(function () {
-    Route::get('/dashboard', [InstansiDashboardController::class, 'index'])->name('dashboard');
+Route::prefix('instansi')->as('instansi.')->middleware(['auth', 'customer'])->group(function () {
+    Route::get('/dashboard', fn () => redirect()->route('customer.dashboard'))->name('dashboard');
     Route::post('/orders/{order}/request-change', [InstansiDashboardController::class, 'requestChange'])->name('orders.request-change');
 });
 

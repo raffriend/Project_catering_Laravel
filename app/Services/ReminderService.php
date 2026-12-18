@@ -48,7 +48,7 @@ class ReminderService
             ->whereIn('payment_status', ['belum_bayar', 'dp'])
             ->get();
 
-        $cashiers = $this->notificationService->activeUsersByRoles(['cashier']);
+        $cashiers = $this->notificationService->activeUsersByRoles(['employee']);
 
         foreach ($orders as $order) {
             if ($order->remainingPayment() <= 0) {
@@ -144,7 +144,7 @@ class ReminderService
             ->whereNotNull('delivery_date')
             ->get();
 
-        $owners = $this->notificationService->activeUsersByRoles(['owner', 'admin']);
+        $owners = $this->notificationService->activeUsersByRoles(['owner']);
         $ownerIds = $owners->pluck('id')->all();
 
         foreach ($orders as $order) {

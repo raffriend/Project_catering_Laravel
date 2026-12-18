@@ -40,7 +40,7 @@ class NotificationService
         $notifiedUserIds = [];
         $adminOrderUrl = route('admin.orders.show', $order->id);
 
-        foreach ($this->activeUsersByRoles(['owner', 'admin']) as $owner) {
+        foreach ($this->activeUsersByRoles(['owner']) as $owner) {
             $owner->notify(new NewOrderNotification(
                 title: 'Pesanan Baru Masuk',
                 description: "Pesanan {$order->order_number} dari {$order->customer_name} ({$order->formatted_total}) menunggu konfirmasi.",
@@ -54,7 +54,7 @@ class NotificationService
             $notifiedUserIds[] = $owner->id;
         }
 
-        foreach ($this->activeUsersByRoles(['cashier']) as $cashier) {
+        foreach ($this->activeUsersByRoles(['employee']) as $cashier) {
             $cashier->notify(new NewOrderNotification(
                 title: 'Pesanan Baru Perlu Konfirmasi',
                 description: "Pesanan {$order->order_number} dari {$order->customer_name} ({$order->formatted_total}) membutuhkan konfirmasi kasir.",
@@ -90,7 +90,7 @@ class NotificationService
     {
         $paymentUrl = route('admin.payments.show', $payment->id);
 
-        foreach ($this->activeUsersByRoles(['cashier']) as $cashier) {
+        foreach ($this->activeUsersByRoles(['employee']) as $cashier) {
             $cashier->notify(new PaymentSubmittedNotification(
                 title: 'Bukti Pembayaran Baru Masuk',
                 description: "Pembayaran {$payment->payment_number} untuk pesanan {$order->order_number} ({$payment->formatted_amount}) menunggu verifikasi kasir.",
@@ -114,7 +114,7 @@ class NotificationService
 
         if ($verificationStatus === 'diterima') {
             $adminOrderUrl = route('admin.orders.show', $order->id);
-            foreach ($this->activeUsersByRoles(['owner', 'admin']) as $owner) {
+            foreach ($this->activeUsersByRoles(['owner']) as $owner) {
                 $owner->notify(new PaymentVerifiedNotification(
                     title: 'Pembayaran Diverifikasi',
                     description: "Pembayaran {$payment->payment_number} untuk pesanan {$order->order_number} ({$payment->formatted_amount}) telah disahkan.",
@@ -159,7 +159,7 @@ class NotificationService
 
         if ($normalized === Order::STATUS_DIBATALKAN) {
             $adminOrderUrl = route('admin.orders.show', $order->id);
-            foreach ($this->activeUsersByRoles(['owner', 'admin']) as $owner) {
+            foreach ($this->activeUsersByRoles(['owner']) as $owner) {
                 $owner->notify(new OrderStatusChangedNotification(
                     title: 'Pesanan Dibatalkan',
                     description: "Pesanan {$order->order_number} atas nama {$order->customer_name} telah berstatus dibatalkan.",
@@ -176,7 +176,7 @@ class NotificationService
 
         if ($normalized === Order::STATUS_SIAP && $order->metode_penyerahan === Order::DELIVERY_AMBIL) {
             $adminOrderUrl = route('admin.orders.show', $order->id);
-            foreach ($this->activeUsersByRoles(['cashier']) as $cashier) {
+            foreach ($this->activeUsersByRoles(['employee']) as $cashier) {
                 $cashier->notify(new OrderActionRequiredNotification(
                     title: 'Pesanan Siap Diambil Pelanggan',
                     description: "Pesanan {$order->order_number} ({$order->customer_name}) sudah siap diambil dan membutuhkan proses kasir.",
@@ -216,7 +216,7 @@ class NotificationService
         $adminOrderUrl = route('admin.orders.show', $order->id);
         $reasonPreview = Str::limit((string) $order->cancellation_reason, 80);
 
-        foreach ($this->activeUsersByRoles(['owner', 'admin', 'cashier']) as $manager) {
+        foreach ($this->activeUsersByRoles(['owner', 'employee']) as $manager) {
             $manager->notify(new CancellationRequestedNotification(
                 title: 'Pengajuan Pembatalan Pesanan',
                 description: "Pelanggan mengajukan pembatalan untuk pesanan {$order->order_number}. Alasan: {$reasonPreview}",
@@ -258,7 +258,7 @@ class NotificationService
         $adminOrderUrl = route('admin.orders.show', $order->id);
         $preview = Str::limit($changeNote, 80);
 
-        foreach ($this->activeUsersByRoles(['owner', 'admin']) as $owner) {
+        foreach ($this->activeUsersByRoles(['owner']) as $owner) {
             $owner->notify(new OrderActionRequiredNotification(
                 title: 'Permintaan Perubahan Pesanan Instansi',
                 description: "Pesanan {$order->order_number} membutuhkan tindakan Owner: {$preview}",

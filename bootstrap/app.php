@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
             'owner' => \App\Http\Middleware\OwnerMiddleware::class,
             'strict_owner' => \App\Http\Middleware\StrictOwnerMiddleware::class,
+            'employee' => \App\Http\Middleware\EmployeeMiddleware::class,
             'customer' => \App\Http\Middleware\CustomerMiddleware::class,
             'cook' => \App\Http\Middleware\CookMiddleware::class,
             'delivery' => \App\Http\Middleware\DeliveryMiddleware::class,

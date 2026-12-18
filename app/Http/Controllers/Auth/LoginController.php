@@ -84,10 +84,14 @@ class LoginController extends Controller
                 $user
             );
 
-            if ($user->isManager()) {
-                $roleLabel = $user->isOwner() ? 'Pemilik / Admin' : 'Kasir / Administrasi';
+            if ($user->isOwner()) {
                 return redirect()->intended(route('admin.dashboard'))
-                    ->with('success', "Selamat datang kembali di Halaman Manager ({$roleLabel}), " . $user->name . '!');
+                    ->with('success', 'Selamat datang kembali di Dashboard Pemilik, ' . $user->name . '!');
+            }
+
+            if ($user->isEmployee()) {
+                return redirect()->intended(route('employee.dashboard'))
+                    ->with('success', 'Selamat datang kembali di Panel Karyawan, ' . $user->name . '!');
             }
 
             return redirect()->intended(route($user->dashboardRoute()))
@@ -144,7 +148,10 @@ class LoginController extends Controller
         }
 
         $forbidden = match (true) {
-            str_starts_with($path, 'admin/production') => !($user->isOwner() || $user->isCook()),
+            str_starts_with($path, 'admin/production') => !($user->isOwner() || $user->isEmployee()),
+            str_starts_with($path, 'admin/dashboard'),
+            str_starts_with($path, 'admin/staff'),
+            str_starts_with($path, 'admin/activity-logs'),
             str_starts_with($path, 'admin/categories'),
             str_starts_with($path, 'admin/menus'),
             str_starts_with($path, 'admin/daily-menus'),
@@ -152,9 +159,9 @@ class LoginController extends Controller
             str_starts_with($path, 'admin/promotions'),
             str_starts_with($path, 'admin/reports') => !$user->isOwner(),
             str_starts_with($path, 'admin') => !$user->isManager(),
-            str_starts_with($path, 'cook') => !$user->isCook() && !$user->isOwner(),
-            str_starts_with($path, 'delivery') => !$user->isDelivery() && !$user->isOwner(),
-            str_starts_with($path, 'instansi') => !$user->isInstansiAdmin() && !$user->isOwner(),
+            str_starts_with($path, 'employee'),
+            str_starts_with($path, 'cook'),
+            str_starts_with($path, 'delivery') => !$user->isEmployee() && !$user->isOwner(),
             str_starts_with($path, 'customer') => !$user->isCustomer(),
             default => false,
         };

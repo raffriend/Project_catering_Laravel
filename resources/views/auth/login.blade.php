@@ -76,7 +76,7 @@
                                 <strong><i class="fa fa-key text-primary me-1"></i> Akun Pengujian:</strong>
                                 <ul class="list-unstyled mb-0 mt-2">
                                     <li class="mb-1"><span class="badge bg-warning text-dark me-1">Pemilik</span> <code>pemilik@kedaiagung.com</code> / <code>admin123</code></li>
-                                    <li class="mb-1"><span class="badge bg-info text-dark me-1">Kasir</span> <code>kasir@kedaiagung.com</code> / <code>kasir123</code></li>
+                                    <li class="mb-1"><span class="badge bg-info text-dark me-1">Karyawan</span> <code>kasir@kedaiagung.com</code> / <code>kasir123</code></li>
                                     <li><span class="badge bg-secondary me-1">Pelanggan</span> <code>pelanggan@gmail.com</code> / <code>pelanggan123</code></li>
                                 </ul>
                             </div>

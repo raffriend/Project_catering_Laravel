@@ -93,13 +93,13 @@ class AmperaController extends Controller
             ->count();
 
         // Pembagian Tugas Karyawan per Divisi (F-05)
-        $divisionStaff = User::whereIn('role', ['cashier', 'cook', 'delivery'])
+        $divisionStaff = User::whereIn('role', ['employee', 'cashier', 'cook', 'delivery'])
             ->where(function ($q) {
                 $q->where('is_active', true)->orWhereNull('is_active');
             })
             ->orderBy('name')
             ->get()
-            ->groupBy('role');
+            ->groupBy(fn (User $user) => $user->normalizedRole());
 
         $cashierPendingPaymentsCount = Payment::where('status', 'menunggu_konfirmasi')->count();
 

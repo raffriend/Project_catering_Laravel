@@ -43,24 +43,24 @@ class AdminUserSeeder extends Seeder
             'role' => 'owner',
         ]);
 
-        // Akun Admin
+        // Akun Admin (digabung ke role owner / Pemilik)
         $seedAccount([
             'email' => 'admin@kedaiagung.com',
             'name' => 'Administrator Kedai Agung',
             'default_password' => 'admin123',
             'phone' => '081234567891',
             'address' => 'Jl. Kedai Agung No. 1, Kota',
-            'role' => 'admin',
+            'role' => 'owner',
         ]);
 
-        // 2. Akun Kasir / Karyawan Kasir
+        // 2. Akun Karyawan (Gabungan Kasir, Dapur/Cook, Pengiriman/Delivery)
         $seedAccount([
             'email' => 'kasir@kedaiagung.com',
-            'name' => 'Siti Rahma (Kasir)',
+            'name' => 'Siti Rahma (Karyawan)',
             'default_password' => 'kasir123',
             'phone' => '081299887766',
             'address' => 'Jl. Mawar No. 4, Kota',
-            'role' => 'cashier',
+            'role' => 'employee',
         ]);
 
         // 3. Akun Pelanggan
@@ -86,33 +86,33 @@ class AdminUserSeeder extends Seeder
             ]
         );
 
-        // 4. Akun Staf Pengujian (hanya lingkungan non-production)
+        // 4. Akun Tambahan (hanya lingkungan non-production)
         if (!app()->isProduction()) {
             $seedAccount([
                 'email' => 'cook@kedaiagung.com',
-                'name' => 'Rudi Hartono (Cook)',
+                'name' => 'Rudi Hartono (Karyawan)',
                 'default_password' => 'cook1234',
                 'phone' => '081277001122',
                 'address' => 'Jl. Dapur Raya No. 2, Kota',
-                'role' => 'cook',
+                'role' => 'employee',
             ]);
 
             $seedAccount([
                 'email' => 'delivery@kedaiagung.com',
-                'name' => 'Andi Pratama (Delivery)',
+                'name' => 'Andi Pratama (Karyawan)',
                 'default_password' => 'delivery1234',
                 'phone' => '081277003344',
                 'address' => 'Jl. Kurir No. 7, Kota',
-                'role' => 'delivery',
+                'role' => 'employee',
             ]);
 
             $seedAccount([
                 'email' => 'instansi@kedaiagung.com',
-                'name' => 'Dewi Lestari (Admin Instansi)',
+                'name' => 'Dewi Lestari (Pelanggan Instansi)',
                 'default_password' => 'instansi1234',
                 'phone' => '081277005566',
                 'address' => 'Jl. Perkantoran No. 12, Kota',
-                'role' => 'instansi_admin',
+                'role' => 'customer',
             ]);
         }
     }

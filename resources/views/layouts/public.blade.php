@@ -89,27 +89,16 @@
                                     <i class="fa fa-user me-1"></i> {{ Auth::user()->name }}
                                 </a>
                                 <div class="dropdown-menu m-0 shadow">
-                                    @if(Auth::user()->isManager())
+                                    @if(Auth::user()->isOwner())
                                         <a href="{{ route('admin.dashboard') }}" class="dropdown-item">
-                                            <i class="fa fa-tachometer-alt me-2 text-warning"></i> Halaman Manager
-                                            <span class="badge {{ Auth::user()->isOwner() ? 'bg-warning text-dark' : 'bg-info text-dark' }} ms-1">
-                                                {{ Auth::user()->isOwner() ? 'Pemilik' : 'Kasir' }}
-                                            </span>
+                                            <i class="fa fa-tachometer-alt me-2 text-warning"></i> Dashboard Pemilik
+                                            <span class="badge bg-warning text-dark ms-1">Pemilik</span>
                                         </a>
                                         <div class="dropdown-divider"></div>
-                                    @elseif(Auth::user()->isCook())
-                                        <a href="{{ route('cook.dashboard') }}" class="dropdown-item">
-                                            <i class="fa fa-fire me-2 text-primary"></i> Dashboard Produksi
-                                        </a>
-                                        <div class="dropdown-divider"></div>
-                                    @elseif(Auth::user()->isDelivery())
-                                        <a href="{{ route('delivery.dashboard') }}" class="dropdown-item">
-                                            <i class="fa fa-truck me-2 text-success"></i> Dashboard Pengiriman
-                                        </a>
-                                        <div class="dropdown-divider"></div>
-                                    @elseif(Auth::user()->isInstansiAdmin())
-                                        <a href="{{ route('instansi.dashboard') }}" class="dropdown-item">
-                                            <i class="fa fa-building me-2 text-secondary"></i> Dashboard Instansi
+                                    @elseif(Auth::user()->isEmployee())
+                                        <a href="{{ route('employee.dashboard') }}" class="dropdown-item">
+                                            <i class="fa fa-tasks me-2 text-info"></i> Panel Karyawan
+                                            <span class="badge bg-info text-dark ms-1">Karyawan</span>
                                         </a>
                                         <div class="dropdown-divider"></div>
                                     @else

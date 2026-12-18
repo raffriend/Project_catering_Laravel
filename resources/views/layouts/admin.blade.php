@@ -35,13 +35,17 @@
 
         .admin-sidebar {
             width: 260px;
-            min-height: 100vh;
+            height: 100vh;
+            height: 100dvh;
             background-color: var(--sidebar-bg);
             color: #fff;
             position: fixed;
             top: 0;
             left: 0;
             z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
             transition: all 0.3s;
         }
 
@@ -53,6 +57,29 @@
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
             text-decoration: none;
             display: block;
+            flex-shrink: 0;
+        }
+
+        .admin-sidebar-menu {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+        }
+
+        .admin-sidebar-menu::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .admin-sidebar-menu::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .admin-sidebar-menu::-webkit-scrollbar-thumb {
+            background-color: rgba(255, 255, 255, 0.25);
+            border-radius: 3px;
         }
 
         .admin-sidebar .nav-link {
@@ -131,30 +158,28 @@
         <a href="{{ route(Auth::user()->dashboardRoute()) }}" class="brand">
             <i class="fa fa-utensils text-primary me-2"></i> Kedai Agung
         </a>
-        <div class="py-3">
-            @if(Auth::user()->isManager())
+        <div class="admin-sidebar-menu py-3">
+            @if(Auth::user()->isOwner())
                 <small class="text-uppercase text-muted px-4 fw-bold" style="font-size: 0.75rem;">Menu Utama</small>
                 <nav class="nav flex-column mt-2">
                     <a href="{{ route('admin.dashboard') }}" class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-                        <i class="fa fa-tachometer-alt"></i> Dashboard
+                        <i class="fa fa-tachometer-alt"></i> Dashboard Pemilik
                     </a>
-                    @if(Auth::user()->isOwner())
-                        <a href="{{ route('admin.categories.index') }}" class="nav-link {{ request()->routeIs('admin.categories*') ? 'active' : '' }}">
-                            <i class="fa fa-tags"></i> Kategori Menu
-                        </a>
-                        <a href="{{ route('admin.menus.index') }}" class="nav-link {{ request()->routeIs('admin.menus*') ? 'active' : '' }}">
-                            <i class="fa fa-hamburger"></i> Kelola Menu
-                        </a>
-                        <a href="{{ route('admin.daily-menus.index') }}" class="nav-link {{ request()->routeIs('admin.daily-menus*') ? 'active' : '' }}">
-                            <i class="fa fa-calendar-day"></i> Menu Harian
-                        </a>
-                        <a href="{{ route('admin.packages.index') }}" class="nav-link {{ request()->routeIs('admin.packages*') ? 'active' : '' }}">
-                            <i class="fa fa-box-open"></i> Paket Katering
-                        </a>
-                    @endif
+                    <a href="{{ route('admin.categories.index') }}" class="nav-link {{ request()->routeIs('admin.categories*') ? 'active' : '' }}">
+                        <i class="fa fa-tags"></i> Kategori Menu
+                    </a>
+                    <a href="{{ route('admin.menus.index') }}" class="nav-link {{ request()->routeIs('admin.menus*') ? 'active' : '' }}">
+                        <i class="fa fa-hamburger"></i> Kelola Menu
+                    </a>
+                    <a href="{{ route('admin.daily-menus.index') }}" class="nav-link {{ request()->routeIs('admin.daily-menus*') ? 'active' : '' }}">
+                        <i class="fa fa-calendar-day"></i> Menu Harian
+                    </a>
+                    <a href="{{ route('admin.packages.index') }}" class="nav-link {{ request()->routeIs('admin.packages*') ? 'active' : '' }}">
+                        <i class="fa fa-box-open"></i> Paket Katering
+                    </a>
                 </nav>
 
-                <small class="text-uppercase text-muted px-4 fw-bold mt-4 d-block" style="font-size: 0.75rem;">Transaksi</small>
+                <small class="text-uppercase text-muted px-4 fw-bold mt-4 d-block" style="font-size: 0.75rem;">Transaksi &amp; Layanan</small>
                 <nav class="nav flex-column mt-2">
                     <a href="{{ route('admin.orders.index') }}" class="nav-link {{ request()->routeIs('admin.orders*') ? 'active' : '' }}">
                         <i class="fa fa-shopping-bag"></i> Pesanan Katering
@@ -165,65 +190,57 @@
                     <a href="{{ route('admin.customers.index') }}" class="nav-link {{ request()->routeIs('admin.customers*') ? 'active' : '' }}">
                         <i class="fa fa-users"></i> Pelanggan
                     </a>
-                    <a href="{{ route('admin.karyawan.index') }}" class="nav-link {{ request()->routeIs('admin.karyawan*') ? 'active' : '' }}">
-                        <i class="fa fa-id-badge"></i> Modul Karyawan
-                    </a>
-                    @if(Auth::user()->isOwner())
-                        <a href="{{ route('admin.promotions.index') }}" class="nav-link {{ request()->routeIs('admin.promotions*') ? 'active' : '' }}">
-                            <i class="fa fa-gift"></i> Promo & Bonus
-                        </a>
-                    @endif
-                </nav>
-            @elseif(Auth::user()->isCook())
-                <small class="text-uppercase text-muted px-4 fw-bold" style="font-size: 0.75rem;">Dapur & Produksi</small>
-                <nav class="nav flex-column mt-2">
-                    <a href="{{ route('cook.dashboard') }}" class="nav-link {{ request()->routeIs('cook.dashboard') ? 'active' : '' }}">
-                        <i class="fa fa-fire"></i> Jadwal Memasak
-                    </a>
-                    <a href="{{ route('admin.production.schedule') }}" class="nav-link {{ request()->routeIs('admin.production.*') ? 'active' : '' }}">
-                        <i class="fa fa-calendar-alt"></i> Jadwal Produksi Harian
+                    <a href="{{ route('admin.promotions.index') }}" class="nav-link {{ request()->routeIs('admin.promotions*') ? 'active' : '' }}">
+                        <i class="fa fa-gift"></i> Promo &amp; Bonus
                     </a>
                 </nav>
-            @elseif(Auth::user()->isDelivery())
-                <small class="text-uppercase text-muted px-4 fw-bold" style="font-size: 0.75rem;">Pengiriman</small>
-                <nav class="nav flex-column mt-2">
-                    <a href="{{ route('delivery.dashboard') }}" class="nav-link {{ request()->routeIs('delivery.dashboard') ? 'active' : '' }}">
-                        <i class="fa fa-truck"></i> Daftar Pengantaran
-                    </a>
-                </nav>
-            @elseif(Auth::user()->isInstansiAdmin())
-                <small class="text-uppercase text-muted px-4 fw-bold" style="font-size: 0.75rem;">Layanan Instansi</small>
-                <nav class="nav flex-column mt-2">
-                    <a href="{{ route('instansi.dashboard') }}" class="nav-link {{ request()->routeIs('instansi.dashboard') ? 'active' : '' }}">
-                        <i class="fa fa-building"></i> Pesanan Instansi
-                    </a>
-                </nav>
-            @endif
 
-            <small class="text-uppercase text-muted px-4 fw-bold mt-4 d-block" style="font-size: 0.75rem;">Laporan & Sistem</small>
-            <nav class="nav flex-column mt-2">
-                @if(Auth::user()->isStrictOwner())
-                    <a href="{{ route('admin.staff.index') }}" class="nav-link {{ request()->routeIs('admin.staff*') ? 'active' : '' }}">
-                        <i class="fa fa-user-shield text-warning"></i> Kelola Akun Staf
-                    </a>
-                    <a href="{{ route('admin.activity-logs.index') }}" class="nav-link {{ request()->routeIs('admin.activity-logs*') ? 'active' : '' }}">
-                        <i class="fa fa-history text-info"></i> Activity Log
-                    </a>
-                @endif
-                @if(Auth::user()->isOwner())
-                    <a href="{{ route('admin.reports.index') }}" class="nav-link {{ request()->routeIs('admin.reports*') ? 'active' : '' }}">
-                        <i class="fa fa-chart-line text-warning"></i> Laporan Total Penjualan
-                    </a>
-                    <a href="{{ route('cook.dashboard') }}" class="nav-link {{ request()->routeIs('cook.*') ? 'active' : '' }}">
-                        <i class="fa fa-fire text-info"></i> Pantau Produksi
+                <small class="text-uppercase text-muted px-4 fw-bold mt-4 d-block" style="font-size: 0.75rem;">Operasional &amp; Sistem</small>
+                <nav class="nav flex-column mt-2">
+                    <a href="{{ route('employee.dashboard') }}" class="nav-link {{ request()->routeIs('employee.*') ? 'active' : '' }}">
+                        <i class="fa fa-tasks text-info"></i> Panel Karyawan
                     </a>
                     <a href="{{ route('admin.production.schedule') }}" class="nav-link {{ request()->routeIs('admin.production.*') ? 'active' : '' }}">
                         <i class="fa fa-calendar-alt text-primary"></i> Jadwal Produksi Harian
                     </a>
-                    <a href="{{ route('delivery.dashboard') }}" class="nav-link {{ request()->routeIs('delivery.*') ? 'active' : '' }}">
-                        <i class="fa fa-truck text-success"></i> Pantau Pengiriman
+                    <a href="{{ route('admin.karyawan.index') }}" class="nav-link {{ request()->routeIs('admin.karyawan*') ? 'active' : '' }}">
+                        <i class="fa fa-id-badge"></i> Modul Karyawan
                     </a>
-                @endif
+                    <a href="{{ route('admin.staff.index') }}" class="nav-link {{ request()->routeIs('admin.staff*') ? 'active' : '' }}">
+                        <i class="fa fa-user-shield text-warning"></i> Kelola Akun Karyawan
+                    </a>
+                    <a href="{{ route('admin.activity-logs.index') }}" class="nav-link {{ request()->routeIs('admin.activity-logs*') ? 'active' : '' }}">
+                        <i class="fa fa-history text-info"></i> Activity Log
+                    </a>
+                    <a href="{{ route('admin.reports.index') }}" class="nav-link {{ request()->routeIs('admin.reports*') ? 'active' : '' }}">
+                        <i class="fa fa-chart-line text-warning"></i> Laporan Total Penjualan
+                    </a>
+            @elseif(Auth::user()->isEmployee())
+                <small class="text-uppercase text-muted px-4 fw-bold" style="font-size: 0.75rem;">Panel Karyawan</small>
+                <nav class="nav flex-column mt-2">
+                    <a href="{{ route('employee.dashboard') }}" class="nav-link {{ request()->routeIs('employee.dashboard') ? 'active' : '' }}">
+                        <i class="fa fa-tachometer-alt"></i> Dashboard Karyawan
+                    </a>
+                </nav>
+
+                <small class="text-uppercase text-muted px-4 fw-bold mt-4 d-block" style="font-size: 0.75rem;">Operasional Detail</small>
+                <nav class="nav flex-column mt-2">
+                    <a href="{{ route('admin.orders.index') }}" class="nav-link {{ request()->routeIs('admin.orders*') ? 'active' : '' }}">
+                        <i class="fa fa-shopping-bag"></i> Pesanan Katering
+                    </a>
+                    <a href="{{ route('admin.payments.index') }}" class="nav-link {{ request()->routeIs('admin.payments*') ? 'active' : '' }}">
+                        <i class="fa fa-money-check-alt"></i> Verifikasi Pembayaran
+                    </a>
+                    <a href="{{ route('admin.production.schedule') }}" class="nav-link {{ request()->routeIs('admin.production.*') ? 'active' : '' }}">
+                        <i class="fa fa-calendar-alt"></i> Jadwal Produksi Harian
+                    </a>
+                    <a href="{{ route('admin.customers.index') }}" class="nav-link {{ request()->routeIs('admin.customers*') ? 'active' : '' }}">
+                        <i class="fa fa-users"></i> Data Pelanggan
+                    </a>
+                    <a href="{{ route('admin.karyawan.index') }}" class="nav-link {{ request()->routeIs('admin.karyawan*') ? 'active' : '' }}">
+                        <i class="fa fa-id-badge"></i> Ringkasan Tugas
+                    </a>
+            @endif
                 <div class="dropdown-divider my-3 border-secondary"></div>
                 <a href="{{ route('home') }}" class="nav-link" target="_blank">
                     <i class="fa fa-globe"></i> Lihat Web Publik
@@ -257,21 +274,9 @@
                     <span class="badge bg-warning text-dark me-3 px-3 py-2">
                         <i class="fa fa-crown me-1"></i> Pemilik
                     </span>
-                @elseif(Auth::user()->isCashier())
+                @elseif(Auth::user()->isEmployee())
                     <span class="badge bg-info text-dark me-3 px-3 py-2">
-                        <i class="fa fa-cash-register me-1"></i> Kasir / Administrasi
-                    </span>
-                @elseif(Auth::user()->isCook())
-                    <span class="badge bg-primary me-3 px-3 py-2">
-                        <i class="fa fa-fire me-1"></i> Bagian Memasak
-                    </span>
-                @elseif(Auth::user()->isDelivery())
-                    <span class="badge bg-success me-3 px-3 py-2">
-                        <i class="fa fa-truck me-1"></i> Pengiriman
-                    </span>
-                @elseif(Auth::user()->isInstansiAdmin())
-                    <span class="badge bg-secondary me-3 px-3 py-2">
-                        <i class="fa fa-building me-1"></i> Admin Instansi
+                        <i class="fa fa-user-tie me-1"></i> Karyawan
                     </span>
                 @endif
                 <span class="fw-semibold text-secondary">

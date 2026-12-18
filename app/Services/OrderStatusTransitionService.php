@@ -84,56 +84,9 @@ class OrderStatusTransitionService
      */
     protected function hasPermission(User $user, string $current, string $target, string $method): bool
     {
-        // Owner and admin may perform any valid state transition
-        if ($user->isOwner() || $user->isAdmin()) {
+        // Pemilik (Owner) dan Karyawan (Employee) dapat menjalankan seluruh transisi status operasional yang valid
+        if ($user->isOwner() || $user->isEmployee()) {
             return true;
-        }
-
-        // Cashier handles order confirmation, cancellation/rejection, and pickup handoff
-        if ($user->isCashier()) {
-            $cashierAllowed = [
-                Order::STATUS_MENUNGGU_KONFIRMASI => [
-                    Order::STATUS_DIKONFIRMASI,
-                    Order::STATUS_DITOLAK,
-                    Order::STATUS_DIBATALKAN,
-                ],
-                Order::STATUS_DIKONFIRMASI => [
-                    Order::STATUS_DITOLAK,
-                    Order::STATUS_DIBATALKAN,
-                ],
-            ];
-
-            if ($method === Order::DELIVERY_AMBIL) {
-                $cashierAllowed[Order::STATUS_SIAP] = [Order::STATUS_DIAMBIL_PELANGGAN];
-                $cashierAllowed[Order::STATUS_DIAMBIL_PELANGGAN] = [Order::STATUS_SELESAI];
-            }
-
-            return in_array($target, $cashierAllowed[$current] ?? [], true);
-        }
-
-        // Cook handles kitchen workflow: dikonfirmasi -> diproses -> siap
-        if ($user->isCook()) {
-            $cookAllowed = [
-                Order::STATUS_DIKONFIRMASI => [Order::STATUS_DIPROSES],
-                Order::STATUS_DIPROSES => [Order::STATUS_SIAP],
-            ];
-
-            return in_array($target, $cookAllowed[$current] ?? [], true);
-        }
-
-        // Delivery handles delivery workflow strictly for 'antar' orders
-        if ($user->isDelivery()) {
-            if ($method !== Order::DELIVERY_ANTAR) {
-                return false;
-            }
-
-            $deliveryAllowed = [
-                Order::STATUS_SIAP => [Order::STATUS_SEDANG_DIANTAR],
-                Order::STATUS_SEDANG_DIANTAR => [Order::STATUS_DISERAHKAN],
-                Order::STATUS_DISERAHKAN => [Order::STATUS_SELESAI],
-            ];
-
-            return in_array($target, $deliveryAllowed[$current] ?? [], true);
         }
 
         return false;

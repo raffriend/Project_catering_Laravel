@@ -14,22 +14,18 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public const ROLE_OWNER = 'owner';
+    public const ROLE_EMPLOYEE = 'employee';
+    public const ROLE_CUSTOMER = 'customer';
+
     public const STAFF_ROLES = [
-        'admin',
-        'cashier',
-        'cook',
-        'delivery',
-        'instansi_admin',
+        self::ROLE_EMPLOYEE,
     ];
 
     public const ROLE_LABELS = [
-        'owner' => 'Owner / Pemilik',
-        'admin' => 'Admin',
-        'cashier' => 'Kasir / Administrasi',
-        'cook' => 'Dapur / Cook',
-        'delivery' => 'Pengiriman / Delivery',
-        'instansi_admin' => 'Admin Instansi',
-        'customer' => 'Pelanggan',
+        self::ROLE_OWNER => 'Pemilik',
+        self::ROLE_EMPLOYEE => 'Karyawan',
+        self::ROLE_CUSTOMER => 'Pelanggan',
     ];
 
     protected $fillable = [
@@ -38,7 +34,7 @@ class User extends Authenticatable
         'password',
         'phone',
         'address',
-        'role', // owner, admin, cashier, cook, delivery, instansi_admin, customer
+        'role', // owner, employee, customer
         'is_active',
     ];
 
@@ -65,23 +61,35 @@ class User extends Authenticatable
     }
 
     /**
-     * Cek apakah user adalah Pemilik (Owner) secara ketat (role === 'owner').
+     * Normalisasi role lama ke 3 role utama: owner, employee, customer.
+     */
+    public function normalizedRole(): string
+    {
+        return match ($this->role) {
+            'owner', 'admin' => self::ROLE_OWNER,
+            'employee', 'cashier', 'cook', 'delivery' => self::ROLE_EMPLOYEE,
+            default => self::ROLE_CUSTOMER,
+        };
+    }
+
+    /**
+     * Cek apakah user adalah Pemilik (Owner).
      */
     public function isStrictOwner(): bool
     {
-        return $this->role === 'owner';
+        return $this->normalizedRole() === self::ROLE_OWNER;
     }
 
     /**
-     * Cek apakah user adalah Pemilik (Owner / Super Admin)
+     * Cek apakah user adalah Pemilik (Owner).
      */
     public function isOwner(): bool
     {
-        return in_array($this->role, ['owner', 'admin']);
+        return $this->normalizedRole() === self::ROLE_OWNER;
     }
 
     /**
-     * Alias untuk backward-compatibility
+     * Alias untuk backward-compatibility.
      */
     public function isAdmin(): bool
     {
@@ -89,69 +97,71 @@ class User extends Authenticatable
     }
 
     /**
-     * Cek apakah user adalah Kasir / Karyawan Kasir
+     * Cek apakah user adalah Karyawan (Employee).
+     */
+    public function isEmployee(): bool
+    {
+        return $this->normalizedRole() === self::ROLE_EMPLOYEE;
+    }
+
+    /**
+     * Alias backward-compatibility: Karyawan menangani tugas kasir.
      */
     public function isCashier(): bool
     {
-        return $this->role === 'cashier';
+        return $this->isEmployee();
     }
 
     /**
-     * Cek apakah user berhak mengakses Halaman Manager (Pemilik atau Kasir)
+     * Cek apakah user berhak mengakses area operasional (Pemilik atau Karyawan).
      */
     public function isManager(): bool
     {
-        return in_array($this->role, ['owner', 'admin', 'cashier']);
+        return $this->isOwner() || $this->isEmployee();
     }
 
     /**
-     * Cek apakah user adalah Pelanggan
+     * Cek apakah user adalah Pelanggan.
      */
     public function isCustomer(): bool
     {
-        return $this->role === 'customer';
+        return $this->normalizedRole() === self::ROLE_CUSTOMER;
     }
 
     /**
-     * Cek apakah user adalah Karyawan Memasak (Cook)
+     * Alias backward-compatibility: Karyawan menangani tugas dapur.
      */
     public function isCook(): bool
     {
-        return $this->role === 'cook';
+        return $this->isEmployee();
     }
 
     /**
-     * Cek apakah user adalah Karyawan Pengiriman (Delivery)
+     * Alias backward-compatibility: Karyawan menangani tugas pengiriman.
      */
     public function isDelivery(): bool
     {
-        return $this->role === 'delivery';
+        return $this->isEmployee();
     }
 
     /**
-     * Cek apakah user adalah Admin Instansi
+     * Role instansi_admin telah digabung ke Pelanggan.
      */
     public function isInstansiAdmin(): bool
     {
-        return $this->role === 'instansi_admin';
+        return false;
     }
 
     /**
-     * Route dashboard default sesuai role pengguna
+     * Route dashboard default sesuai role pengguna.
      */
     public function dashboardRoute(): string
     {
-        if ($this->isManager()) {
+        if ($this->isOwner()) {
             return 'admin.dashboard';
         }
-        if ($this->isCook()) {
-            return 'cook.dashboard';
-        }
-        if ($this->isDelivery()) {
-            return 'delivery.dashboard';
-        }
-        if ($this->isInstansiAdmin()) {
-            return 'instansi.dashboard';
+        if ($this->isEmployee()) {
+            return 'employee.dashboard';
         }
 
         return 'customer.dashboard';
@@ -159,19 +169,16 @@ class User extends Authenticatable
 
     public function getRoleLabelAttribute(): string
     {
-        return self::ROLE_LABELS[$this->role] ?? ucfirst((string) $this->role);
+        $normalized = $this->normalizedRole();
+        return self::ROLE_LABELS[$normalized] ?? ucfirst($normalized);
     }
 
     public function getRoleBadgeAttribute(): string
     {
-        return match ($this->role) {
-            'owner' => '<span class="badge bg-warning text-dark">Owner / Pemilik</span>',
-            'admin' => '<span class="badge bg-dark">Admin</span>',
-            'cashier' => '<span class="badge bg-info text-dark">Kasir / Administrasi</span>',
-            'cook' => '<span class="badge bg-primary">Dapur / Cook</span>',
-            'delivery' => '<span class="badge bg-success">Pengiriman / Delivery</span>',
-            'instansi_admin' => '<span class="badge bg-secondary">Admin Instansi</span>',
-            default => '<span class="badge bg-light text-dark border">' . e($this->role_label) . '</span>',
+        return match ($this->normalizedRole()) {
+            self::ROLE_OWNER => '<span class="badge bg-warning text-dark">Pemilik</span>',
+            self::ROLE_EMPLOYEE => '<span class="badge bg-info text-dark">Karyawan</span>',
+            default => '<span class="badge bg-light text-dark border">Pelanggan</span>',
         };
     }
 
