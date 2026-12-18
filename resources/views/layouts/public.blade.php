@@ -148,9 +148,6 @@
                                         <a href="{{ route('customer.dashboard') }}" class="dropdown-item">
                                             <i class="fa fa-shopping-bag me-2 text-primary"></i> Pesanan Saya
                                         </a>
-                                        <a href="{{ route('customer.dashboard') }}#testimoni" class="dropdown-item">
-                                            <i class="fa fa-star me-2 text-warning"></i> Testimoni Saya
-                                        </a>
                                         <div class="dropdown-divider"></div>
                                     @endif
                                     <form action="{{ route('logout') }}" method="POST">
@@ -211,11 +208,6 @@
                         <p class="mb-2"><i class="fa fa-map-marker-alt me-3"></i>Jl. Raya Kedai Agung No. 45, Indonesia</p>
                         <p class="mb-2"><i class="fa fa-phone-alt me-3"></i>0812-3456-7890</p>
                         <p class="mb-2"><i class="fa fa-envelope me-3"></i>info@kedaiagung.com</p>
-                        <div class="d-flex pt-2">
-                            <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-whatsapp"></i></a>
-                            <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-instagram"></i></a>
-                            <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-facebook-f"></i></a>
-                        </div>
                     </div>
                     <div class="col-lg-3 col-md-6">
                         <h4 class="section-title ff-secondary text-start text-primary fw-normal mb-4">Jam Operasional</h4>

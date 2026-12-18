@@ -97,9 +97,25 @@
                 </tr>
             @endif
             <tr class="table-active">
-                <th colspan="4" class="text-end fs-5">Total Pembayaran:</th>
+                <th colspan="4" class="text-end fs-5">Total Tagihan:</th>
                 <td class="text-end fw-bold text-primary fs-5">{{ $order->formatted_total }}</td>
             </tr>
+            @php
+                $totalPaid = $order->totalPaid();
+                $remaining = $order->remainingPayment();
+            @endphp
+            @if($totalPaid > 0)
+                <tr>
+                    <th colspan="4" class="text-end text-success">Sudah Dibayar (Terverifikasi):</th>
+                    <td class="text-end fw-bold text-success">Rp {{ number_format($totalPaid, 0, ',', '.') }}</td>
+                </tr>
+                <tr>
+                    <th colspan="4" class="text-end {{ $remaining > 0 ? 'text-danger' : 'text-success' }}">Sisa Tagihan:</th>
+                    <td class="text-end fw-bold {{ $remaining > 0 ? 'text-danger' : 'text-success' }}">
+                        {{ $remaining > 0 ? $order->formatted_remaining : 'Rp 0 (Lunas)' }}
+                    </td>
+                </tr>
+            @endif
         </tfoot>
     </table>
 
@@ -119,7 +135,7 @@
         </div>
         <div class="col-5 text-center">
             <small class="text-muted d-block mb-5">Hormat Kami,<br><strong>CV. KEDAI AGUNG</strong></small>
-            <strong class="border-top pt-2 d-inline-block px-4">Bagian Kasir / Keuangan</strong>
+            <strong class="border-top pt-2 d-inline-block px-4">Karyawan / Pemilik CV. Kedai Agung</strong>
         </div>
     </div>
 </div>

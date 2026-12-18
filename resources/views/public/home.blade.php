@@ -315,47 +315,5 @@
     </div>
 </div>
 <!-- Jam Operasional & Pembayaran End -->
-
-<!-- Testimonial Start -->
-<div class="container-xxl py-5 wow fadeInUp" data-wow-delay="0.1s">
-    <div class="container">
-        <div class="text-center">
-            <h5 class="section-title ff-secondary text-center text-primary fw-normal">Testimoni Pelanggan</h5>
-            <h1 class="mb-5">Apa Kata Pelanggan Kami?</h1>
-        </div>
-        <div class="owl-carousel testimonial-carousel">
-            @forelse($testimonials as $testi)
-                <div class="testimonial-item bg-transparent border rounded p-4 h-100 d-flex flex-column justify-content-between">
-                    <div>
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <i class="fa fa-quote-left fa-2x text-primary"></i>
-                            <div>{!! $testi->stars_html !!}</div>
-                        </div>
-                        <p class="mb-4 fst-italic">"{{ $testi->comment }}"</p>
-                    </div>
-                    <div class="d-flex align-items-center">
-                        <img class="img-fluid flex-shrink-0 rounded-circle" src="{{ asset($testi->photo ?? 'img/testimonial-1.jpg') }}" style="width: 50px; height: 50px; object-fit: cover;" alt="{{ $testi->customer_name }}">
-                        <div class="ps-3">
-                            <h5 class="mb-1">{{ $testi->customer_name }}</h5>
-                            <small class="text-muted">{{ $testi->customer_title ?? 'Pelanggan CV. Kedai Agung' }}</small>
-                        </div>
-                    </div>
-                </div>
-            @empty
-                <div class="text-center py-4 text-muted">Belum ada testimoni.</div>
-            @endforelse
-        </div>
-        @auth
-            @if(Auth::user()->isCustomer())
-                <div class="text-center mt-4">
-                    <a href="{{ route('customer.dashboard') }}#testimoni" class="btn btn-outline-primary py-2 px-4">
-                        <i class="fa fa-pen me-2"></i>Tulis Testimoni Pengalaman Anda
-                    </a>
-                </div>
-            @endif
-        @endauth
-    </div>
-</div>
-<!-- Testimonial End -->
 @endsection
 

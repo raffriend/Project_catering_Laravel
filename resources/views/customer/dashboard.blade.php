@@ -80,11 +80,6 @@
                 </button>
             </li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link fw-bold py-3" id="testimonial-tab" data-bs-toggle="pill" data-bs-target="#testimonial" type="button" role="tab">
-                    <i class="fa fa-star me-2 text-warning"></i> Testimoni & Ulasan Anda
-                </button>
-            </li>
-            <li class="nav-item" role="presentation">
                 <button class="nav-link fw-bold py-3" id="profile-tab" data-bs-toggle="pill" data-bs-target="#profile" type="button" role="tab">
                     <i class="fa fa-user-edit me-2"></i> Data Profil & Alamat
                 </button>

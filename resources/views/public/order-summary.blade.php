@@ -146,9 +146,25 @@
                                     </tr>
                                 @endif
                                 <tr class="table-active">
-                                    <th colspan="3" class="text-end fs-5">Total Pembayaran:</th>
+                                    <th colspan="3" class="text-end fs-5">Total Tagihan:</th>
                                     <td class="text-end fw-bold text-primary fs-5">{{ $order->formatted_total }}</td>
                                 </tr>
+                                @php
+                                    $totalPaid = $order->totalPaid();
+                                    $remaining = $order->remainingPayment();
+                                @endphp
+                                @if($totalPaid > 0)
+                                    <tr>
+                                        <th colspan="3" class="text-end text-success">Sudah Dibayar (Terverifikasi):</th>
+                                        <td class="text-end fw-bold text-success">Rp {{ number_format($totalPaid, 0, ',', '.') }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="3" class="text-end {{ $remaining > 0 ? 'text-danger' : 'text-success' }}">Sisa Tagihan:</th>
+                                        <td class="text-end fw-bold {{ $remaining > 0 ? 'text-danger' : 'text-success' }}">
+                                            {{ $remaining > 0 ? $order->formatted_remaining : 'Rp 0 (Lunas)' }}
+                                        </td>
+                                    </tr>
+                                @endif
                             </tfoot>
                         </table>
                     </div>

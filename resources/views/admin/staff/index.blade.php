@@ -28,8 +28,8 @@
 <div class="card border-0 shadow-sm rounded-3 p-4 mb-4">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <div>
-            <h5 class="fw-bold mb-1"><i class="fa fa-user-shield text-primary me-2"></i>Daftar Akun Staf Operasional</h5>
-            <small class="text-muted">Kelola akun Admin, Kasir, Bagian Dapur (Cook), Pengiriman (Delivery), dan Admin Instansi</small>
+            <h5 class="fw-bold mb-1"><i class="fa fa-user-shield text-primary me-2"></i>Daftar Akun Karyawan Operasional</h5>
+            <small class="text-muted">Kelola akun Karyawan (menangani Pesanan &amp; Pembayaran, Produksi, dan Pengantaran)</small>
         </div>
         <a href="{{ route('admin.staff.create') }}" class="btn btn-primary btn-sm px-3">
             <i class="fa fa-user-plus me-1"></i> Tambah Akun Staf

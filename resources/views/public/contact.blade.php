@@ -62,41 +62,32 @@
             </div>
 
             <div class="col-md-6">
-                <div class="card border-0 shadow-sm rounded-3 p-4">
-                    <h5 class="fw-bold mb-3">Kirim Pesan / Pertanyaan</h5>
-                    <form onsubmit="alert('Terima kasih! Pesan Anda telah kami terima dan akan segera kami tindak lanjuti.'); return false;">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <div class="form-floating">
-                                    <input type="text" class="form-control" id="name" placeholder="Nama Anda" required>
-                                    <label for="name">Nama Lengkap</label>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-floating">
-                                    <input type="email" class="form-control" id="email" placeholder="Email Anda" required>
-                                    <label for="email">Alamat Email</label>
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <div class="form-floating">
-                                    <input type="text" class="form-control" id="subject" placeholder="Subjek" required>
-                                    <label for="subject">Subjek / Topik Pertanyaan</label>
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <div class="form-floating">
-                                    <textarea class="form-control" placeholder="Tulis pesan Anda..." id="message" style="height: 140px" required></textarea>
-                                    <label for="message">Pesan Anda</label>
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <button class="btn btn-primary w-100 py-3" type="submit">
-                                    <i class="fa fa-paper-plane me-2"></i> Kirim Pesan
-                                </button>
-                            </div>
+                <div class="card border-0 shadow-sm rounded-3 p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h5 class="fw-bold mb-3"><i class="fa fa-headset text-primary me-2"></i>Hubungi Tim CV. Kedai Agung</h5>
+                        <p class="text-muted mb-4">
+                            Untuk pemesanan katering harian, instansi, maupun acara, silakan hubungi kami langsung melalui WhatsApp atau Email resmi di bawah ini.
+                        </p>
+
+                        <div class="bg-light rounded-3 p-3 mb-4">
+                            <h6 class="fw-bold mb-2"><i class="fa fa-clock text-primary me-2"></i>Jam Operasional Layanan</h6>
+                            <ul class="list-unstyled small text-muted mb-0">
+                                <li class="mb-1"><strong>Pemesanan &amp; Administrasi:</strong> Mulai Pukul 08.00 WIB</li>
+                                <li class="mb-1"><strong>Layanan Katering:</strong> Mulai Pukul 07.30 WIB</li>
+                                <li class="mb-1"><strong>Menu Lengkap Siap:</strong> Mulai Pukul 10.30 WIB</li>
+                                <li><strong>Pengiriman Utama:</strong> Pukul 11.30 – 13.00 WIB</li>
+                            </ul>
                         </div>
-                    </form>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a href="https://wa.me/6281234567890" target="_blank" rel="noopener" class="btn btn-success py-3 fw-bold">
+                            <i class="fab fa-whatsapp me-2"></i> Hubungi via WhatsApp (0812-3456-7890)
+                        </a>
+                        <a href="mailto:info@kedaiagung.com" class="btn btn-outline-primary py-2">
+                            <i class="fa fa-envelope me-2"></i> Kirim Email ke info@kedaiagung.com
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
