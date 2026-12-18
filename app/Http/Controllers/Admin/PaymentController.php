@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\BankAccount;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\PaymentMethodSetting;
 use App\Models\QrisSetting;
 use App\Services\ActivityLogService;
 use App\Services\NotificationService;
@@ -42,13 +44,17 @@ class PaymentController extends Controller
         $waitingPaymentCount = Payment::where('status', Payment::STATUS_WAITING_PAYMENT)->count();
         $qrisSetting = QrisSetting::latestSetting();
         $activeQris = QrisSetting::active();
+        $bankAccounts = BankAccount::orderBy('id')->get();
+        $isCashEnabled = PaymentMethodSetting::isCashEnabled();
 
         return view('admin.payments.index', compact(
             'payments',
             'pendingCount',
             'waitingPaymentCount',
             'qrisSetting',
-            'activeQris'
+            'activeQris',
+            'bankAccounts',
+            'isCashEnabled'
         ));
     }
 
@@ -225,5 +231,128 @@ class PaymentController extends Controller
 
         return redirect()->route('admin.payments.index')
             ->with('success', 'Status QRIS berhasil diubah menjadi ' . ($qris->fresh()->is_active ? 'Aktif' : 'Nonaktif') . '.');
+    }
+
+    public function storeBank(Request $request)
+    {
+        if (!Auth::user()->isOwner()) {
+            abort(403, 'Hanya Pemilik yang memiliki izin mengelola rekening bank.');
+        }
+
+        $validated = $request->validate([
+            'bank_name' => 'required|string|max:80',
+            'account_number' => 'required|string|max:60',
+            'account_holder' => 'required|string|max:120',
+            'is_active' => 'nullable|boolean',
+        ], [
+            'bank_name.required' => 'Nama bank wajib diisi.',
+            'account_number.required' => 'Nomor rekening wajib diisi.',
+            'account_holder.required' => 'Nama pemilik rekening wajib diisi.',
+        ]);
+
+        $bank = BankAccount::create([
+            'bank_name' => trim($validated['bank_name']),
+            'account_number' => trim($validated['account_number']),
+            'account_holder' => trim($validated['account_holder']),
+            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
+        ]);
+
+        app(ActivityLogService::class)->log(
+            'payment.bank_created',
+            "Rekening bank {$bank->bank_name} ({$bank->account_number}) ditambahkan oleh Pemilik.",
+            $bank
+        );
+
+        return redirect()->route('admin.payments.index')
+            ->with('success', "Rekening {$bank->bank_name} ({$bank->account_number}) berhasil ditambahkan.");
+    }
+
+    public function updateBank(Request $request, BankAccount $bankAccount)
+    {
+        if (!Auth::user()->isOwner()) {
+            abort(403, 'Hanya Pemilik yang memiliki izin mengubah rekening bank.');
+        }
+
+        $validated = $request->validate([
+            'bank_name' => 'required|string|max:80',
+            'account_number' => 'required|string|max:60',
+            'account_holder' => 'required|string|max:120',
+        ], [
+            'bank_name.required' => 'Nama bank wajib diisi.',
+            'account_number.required' => 'Nomor rekening wajib diisi.',
+            'account_holder.required' => 'Nama pemilik rekening wajib diisi.',
+        ]);
+
+        $bankAccount->update([
+            'bank_name' => trim($validated['bank_name']),
+            'account_number' => trim($validated['account_number']),
+            'account_holder' => trim($validated['account_holder']),
+        ]);
+
+        app(ActivityLogService::class)->log(
+            'payment.bank_updated',
+            "Rekening bank {$bankAccount->bank_name} ({$bankAccount->account_number}) diperbarui.",
+            $bankAccount
+        );
+
+        return redirect()->route('admin.payments.index')
+            ->with('success', "Rekening {$bankAccount->bank_name} berhasil diperbarui.");
+    }
+
+    public function toggleBank(BankAccount $bankAccount)
+    {
+        if (!Auth::user()->isOwner()) {
+            abort(403, 'Hanya Pemilik yang memiliki izin mengubah status rekening bank.');
+        }
+
+        $bankAccount->update(['is_active' => !$bankAccount->is_active]);
+
+        return redirect()->route('admin.payments.index')
+            ->with('success', "Rekening {$bankAccount->bank_name} berhasil " . ($bankAccount->is_active ? 'diaktifkan' : 'dinonaktifkan') . '.');
+    }
+
+    public function destroyBank(BankAccount $bankAccount)
+    {
+        if (!Auth::user()->isOwner()) {
+            abort(403, 'Hanya Pemilik yang memiliki izin menghapus rekening bank.');
+        }
+
+        $label = "{$bankAccount->bank_name} ({$bankAccount->account_number})";
+        $bankAccount->delete();
+
+        app(ActivityLogService::class)->log(
+            'payment.bank_deleted',
+            "Rekening bank {$label} dihapus oleh Pemilik."
+        );
+
+        return redirect()->route('admin.payments.index')
+            ->with('success', "Rekening {$label} berhasil dihapus.");
+    }
+
+    public function toggleCash()
+    {
+        if (!Auth::user()->isOwner()) {
+            abort(403, 'Hanya Pemilik yang memiliki izin mengubah status Cash / COD.');
+        }
+
+        $setting = PaymentMethodSetting::firstOrCreate(
+            ['method_key' => 'cash'],
+            ['label' => 'Cash / COD (Bayar di Tempat)', 'is_active' => true]
+        );
+
+        $newStatus = !$setting->is_active;
+        $setting->update([
+            'is_active' => $newStatus,
+            'updated_by' => Auth::id(),
+        ]);
+
+        app(ActivityLogService::class)->log(
+            'payment.cash_toggled',
+            'Status metode Cash / COD diubah menjadi ' . ($newStatus ? 'Aktif' : 'Nonaktif') . '.',
+            $setting
+        );
+
+        return redirect()->route('admin.payments.index')
+            ->with('success', 'Metode pembayaran Cash / COD berhasil ' . ($newStatus ? 'diaktifkan' : 'dinonaktifkan') . '.');
     }
 }

@@ -111,6 +111,166 @@
     </div>
 </div>
 
+<!-- PENGATURAN REKENING BANK & CASH / COD -->
+<div class="row g-4 mb-4">
+    <!-- Daftar Rekening Bank -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-3 p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 border-bottom pb-2">
+                <div>
+                    <h5 class="fw-bold mb-0"><i class="fa fa-university text-primary me-2"></i>Pengaturan Rekening Bank (Transfer)</h5>
+                    <small class="text-muted">Kelola daftar rekening bank aktif yang tampil pada halaman pembayaran pelanggan</small>
+                </div>
+                <span class="badge bg-primary">{{ $bankAccounts->where('is_active', true)->count() }} Rekening Aktif</span>
+            </div>
+
+            @if(Auth::user()->isOwner())
+                <form action="{{ route('admin.payments.banks.store') }}" method="POST" class="row g-2 mb-3 bg-light p-3 rounded border">
+                    @csrf
+                    <div class="col-md-3">
+                        <input type="text" name="bank_name" class="form-control form-control-sm" placeholder="Nama Bank (cth: BCA)" required>
+                    </div>
+                    <div class="col-md-4">
+                        <input type="text" name="account_number" class="form-control form-control-sm" placeholder="Nomor Rekening" required>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" name="account_holder" class="form-control form-control-sm" value="CV. Kedai Agung" placeholder="Atas Nama" required>
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-primary btn-sm fw-bold">
+                            <i class="fa fa-plus me-1"></i> Tambah
+                        </button>
+                    </div>
+                </form>
+            @endif
+
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Bank</th>
+                            <th>Nomor Rekening</th>
+                            <th>Atas Nama</th>
+                            <th>Status</th>
+                            @if(Auth::user()->isOwner())
+                                <th class="text-center" style="width: 170px;">Aksi</th>
+                            @endif
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($bankAccounts as $bank)
+                            <tr>
+                                <td><strong>{{ $bank->bank_name }}</strong></td>
+                                <td><code>{{ $bank->account_number }}</code></td>
+                                <td>{{ $bank->account_holder }}</td>
+                                <td>
+                                    @if($bank->is_active)
+                                        <span class="badge bg-success">Aktif</span>
+                                    @else
+                                        <span class="badge bg-secondary">Nonaktif</span>
+                                    @endif
+                                </td>
+                                @if(Auth::user()->isOwner())
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center gap-1">
+                                            <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" data-bs-toggle="modal" data-bs-target="#editBankModal{{ $bank->id }}" title="Ubah Rekening">
+                                                <i class="fa fa-edit"></i>
+                                            </button>
+                                            <form action="{{ route('admin.payments.banks.toggle', $bank->id) }}" method="POST" class="m-0">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit" class="btn btn-sm {{ $bank->is_active ? 'btn-outline-warning' : 'btn-outline-success' }} py-0 px-2" title="{{ $bank->is_active ? 'Nonaktifkan' : 'Aktifkan' }}">
+                                                    <i class="fa {{ $bank->is_active ? 'fa-pause' : 'fa-play' }}"></i>
+                                                </button>
+                                            </form>
+                                            <form action="{{ route('admin.payments.banks.destroy', $bank->id) }}" method="POST" class="m-0" onsubmit="return confirm('Hapus rekening {{ $bank->bank_name }}?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Hapus Rekening">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+
+                                        <div class="modal fade" id="editBankModal{{ $bank->id }}" tabindex="-1" aria-hidden="true">
+                                            <div class="modal-dialog modal-dialog-centered text-start">
+                                                <div class="modal-content">
+                                                    <form action="{{ route('admin.payments.banks.update', $bank->id) }}" method="POST">
+                                                        @csrf
+                                                        @method('PUT')
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title fw-bold">Ubah Rekening Bank</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <div class="mb-3">
+                                                                <label class="form-label small fw-bold">Nama Bank</label>
+                                                                <input type="text" name="bank_name" class="form-control" value="{{ $bank->bank_name }}" required>
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label class="form-label small fw-bold">Nomor Rekening</label>
+                                                                <input type="text" name="account_number" class="form-control" value="{{ $bank->account_number }}" required>
+                                                            </div>
+                                                            <div class="mb-0">
+                                                                <label class="form-label small fw-bold">Atas Nama</label>
+                                                                <input type="text" name="account_holder" class="form-control" value="{{ $bank->account_holder }}" required>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                                                            <button type="submit" class="btn btn-primary btn-sm">Simpan Perubahan</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                @endif
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="{{ Auth::user()->isOwner() ? 5 : 4 }}" class="text-center py-3 text-muted small">Belum ada rekening bank terdaftar.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toggle Cash / COD -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-3 p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                    <h5 class="fw-bold mb-0"><i class="fa fa-money-bill-wave text-success me-2"></i>Cash / COD</h5>
+                    @if($isCashEnabled)
+                        <span class="badge bg-success">Aktif</span>
+                    @else
+                        <span class="badge bg-secondary">Nonaktif</span>
+                    @endif
+                </div>
+                <p class="small text-muted mb-3">
+                    Jika diaktifkan, pelanggan dapat memilih metode <strong>Cash / COD</strong> (bayar tunai langsung saat pesanan diantar atau diambil di Kedai) tanpa wajib mengunggah bukti transfer.
+                </p>
+            </div>
+
+            @if(Auth::user()->isOwner())
+                <form action="{{ route('admin.payments.cash.toggle') }}" method="POST">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="btn w-100 {{ $isCashEnabled ? 'btn-outline-danger' : 'btn-success' }}">
+                        <i class="fa {{ $isCashEnabled ? 'fa-power-off' : 'fa-play' }} me-1"></i>
+                        {{ $isCashEnabled ? 'Nonaktifkan Cash / COD' : 'Aktifkan Cash / COD' }}
+                    </button>
+                </form>
+            @else
+                <div class="alert alert-light border small mb-0">Pengaturan Cash / COD dikelola oleh Pemilik.</div>
+            @endif
+        </div>
+    </div>
+</div>
+
 <!-- Daftar Transaksi Pembayaran -->
 <div class="card border-0 shadow-sm rounded-3 p-4 mb-4">
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">

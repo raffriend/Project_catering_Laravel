@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\BankAccount;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\PaymentMethodSetting;
 use App\Models\QrisSetting;
 use App\Services\NotificationService;
 use Carbon\Carbon;
@@ -13,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class OrderTrackingController extends Controller
 {
@@ -54,7 +57,18 @@ class OrderTrackingController extends Controller
                 ->first();
         }
 
-        return view('public.order-tracking', compact('order', 'searchedOrderNumber', 'trackingError'));
+        $bankAccounts = BankAccount::activeList();
+        $isCashEnabled = PaymentMethodSetting::isCashEnabled();
+        $isQrisEnabled = (bool) QrisSetting::active();
+
+        return view('public.order-tracking', compact(
+            'order',
+            'searchedOrderNumber',
+            'trackingError',
+            'bankAccounts',
+            'isCashEnabled',
+            'isQrisEnabled'
+        ));
     }
 
     public function uploadPayment(Request $request, $orderNumber)
@@ -74,11 +88,19 @@ class OrderTrackingController extends Controller
             return redirect()->back()->with('error', 'Pesanan ini tidak dapat menerima unggahan pembayaran baru.');
         }
 
+        $method = $request->input('payment_method');
+
         $validated = $request->validate([
             'amount' => 'nullable|numeric|min:1',
             'payment_method' => 'required|in:transfer,qris,cash',
             'payment_type' => 'required|in:full,dp,pelunasan',
-            'proof_image' => 'required|image|mimes:jpeg,png,jpg,webp|max:3072',
+            'proof_image' => [
+                Rule::requiredIf(fn () => $method !== 'cash'),
+                'nullable',
+                'image',
+                'mimes:jpeg,png,jpg,webp',
+                'max:3072',
+            ],
             'notes' => 'nullable|string|max:500',
         ], [
             'amount.numeric' => 'Nominal harus berupa angka.',
@@ -86,6 +108,16 @@ class OrderTrackingController extends Controller
             'proof_image.image' => 'File harus berupa gambar.',
             'proof_image.max' => 'Ukuran file bukti maksimal 3MB.',
         ]);
+
+        if ($validated['payment_method'] === 'transfer' && BankAccount::where('is_active', true)->doesntExist()) {
+            return redirect()->back()->withInput()->with('error', 'Metode Transfer Bank sedang tidak tersedia.');
+        }
+        if ($validated['payment_method'] === 'cash' && !PaymentMethodSetting::isCashEnabled()) {
+            return redirect()->back()->withInput()->with('error', 'Metode Cash / COD sedang dinonaktifkan.');
+        }
+        if ($validated['payment_method'] === 'qris' && !QrisSetting::active()) {
+            return redirect()->back()->withInput()->with('error', 'Metode QRIS sedang dinonaktifkan.');
+        }
 
         $remaining = $order->remainingPayment();
         if ($validated['payment_type'] === 'dp') {
@@ -100,7 +132,9 @@ class OrderTrackingController extends Controller
             $enforcedAmount = $remaining;
         }
 
-        $storedPath = Storage::disk('public')->putFile('payments', $request->file('proof_image'));
+        $storedPath = $request->hasFile('proof_image')
+            ? Storage::disk('public')->putFile('payments', $request->file('proof_image'))
+            : null;
 
         DB::transaction(function () use ($order, $validated, $storedPath, $enforcedAmount) {
             $freshOrder = Order::whereKey($order->getKey())->lockForUpdate()->firstOrFail();

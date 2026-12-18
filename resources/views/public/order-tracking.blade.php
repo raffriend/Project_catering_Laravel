@@ -16,6 +16,26 @@
 </div>
 @endsection
 
+@push('scripts')
+<script>
+    (function () {
+        const methodSelect = document.getElementById('trackingPaymentMethod');
+        const proofGroup = document.getElementById('trackingProofGroup');
+        const proofInput = document.getElementById('trackingProofInput');
+        if (!methodSelect || !proofGroup || !proofInput) return;
+
+        function syncProofVisibility() {
+            const isCash = methodSelect.value === 'cash';
+            proofGroup.style.display = isCash ? 'none' : '';
+            proofInput.required = !isCash;
+        }
+
+        methodSelect.addEventListener('change', syncProofVisibility);
+        syncProofVisibility();
+    })();
+</script>
+@endpush
+
 @section('content')
 <div class="container-xxl py-5">
     <div class="container">
@@ -179,59 +199,19 @@
                             </div>
                         @endif
 
-                        <!-- Form Upload Bukti / Akses Halaman QRIS -->
+                        <!-- Form Upload Bukti / Pembayaran -->
                         @if($order->payment_status !== 'lunas')
                             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 p-3 bg-primary bg-opacity-10 rounded-3 border border-primary">
                                 <div>
-                                    <strong class="d-block text-dark"><i class="fa fa-qrcode text-primary me-1"></i>Pembayaran QRIS Otomatis</strong>
-                                    <small class="text-muted">Scan QRIS resmi CV. Kedai Agung &amp; unggah bukti pembayaran Anda.</small>
+                                    <strong class="d-block text-dark"><i class="fa fa-wallet text-primary me-1"></i>Halaman Pembayaran Lengkap (QRIS, Transfer Bank, Cash/COD)</strong>
+                                    <small class="text-muted">Pilih metode pembayaran resmi CV. Kedai Agung atau unggah bukti pembayaran Anda di bawah ini.</small>
                                 </div>
                                 <a href="{{ route('order.payment', ['order_number' => $order->order_number]) }}" class="btn btn-primary btn-sm px-3 fw-bold">
-                                    <i class="fa fa-qrcode me-1"></i> Buka Halaman Pembayaran QRIS
+                                    <i class="fa fa-credit-card me-1"></i> Buka Halaman Pembayaran
                                 </a>
                             </div>
-                            <div class="bg-light p-4 rounded-3 border">
-                                <h6 class="fw-bold mb-3"><i class="fa fa-upload text-primary me-2"></i>Konfirmasi / Upload Bukti Pembayaran</h6>
-                                <form action="{{ route('order.payment.upload', $order->order_number) }}" method="POST" enctype="multipart/form-data">
-                                    @csrf
-                                    <div class="row g-3">
-                                        <div class="col-md-4">
-                                            <label class="form-label small fw-bold">Nominal Pembayaran (Rp) <span class="text-danger">*</span></label>
-                                            <input type="number" name="amount" class="form-control form-control-sm" placeholder="Contoh: 500000" min="1" value="{{ old('amount', (int)$order->total_amount) }}" required>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <label class="form-label small fw-bold">Metode Pembayaran <span class="text-danger">*</span></label>
-                                            <select name="payment_method" class="form-select form-select-sm" required>
-                                                <option value="transfer">Transfer Bank (BCA / Mandiri / BRI)</option>
-                                                <option value="qris">QRIS (GoPay/OVO/Dana/BCA)</option>
-                                                <option value="cash">Tunai / COD Kasir</option>
-                                            </select>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <label class="form-label small fw-bold">Tipe Pembayaran <span class="text-danger">*</span></label>
-                                            <select name="payment_type" class="form-select form-select-sm" required>
-                                                <option value="full">Pelunasan Penuh (Full 100%)</option>
-                                                <option value="dp">Uang Muka (DP 50%)</option>
-                                                <option value="pelunasan">Pelunasan Sisa DP</option>
-                                            </select>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label class="form-label small fw-bold">Foto Bukti Transfer / Struk <span class="text-danger">*</span></label>
-                                            <input type="file" name="proof_image" class="form-control form-control-sm" accept="image/*" required>
-                                            <small class="text-muted" style="font-size: 0.75rem;">Format gambar JPG, PNG, WEBP. Maks 3MB.</small>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label class="form-label small fw-bold">Catatan Pembayaran (Opsional)</label>
-                                            <input type="text" name="notes" class="form-control form-control-sm" placeholder="Contoh: Transfer atas nama Budi Santoso">
-                                        </div>
-                                        <div class="col-12 text-end">
-                                            <button type="submit" class="btn btn-primary btn-sm px-4">
-                                                <i class="fa fa-paper-plane me-1"></i> Kirim Bukti Pembayaran
-                                            </button>
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
+
+
                         @else
                             <div class="alert alert-success border-success text-center mb-0">
                                 <i class="fa fa-check-circle me-1"></i> Pesanan ini telah <strong>LUNAS</strong>. Terima kasih!
@@ -254,4 +234,24 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        const methodSelect = document.getElementById('trackingPaymentMethod');
+        const proofGroup = document.getElementById('trackingProofGroup');
+        const proofInput = document.getElementById('trackingProofInput');
+        if (!methodSelect || !proofGroup || !proofInput) return;
+
+        function syncProofVisibility() {
+            const isCash = methodSelect.value === 'cash';
+            proofGroup.style.display = isCash ? 'none' : '';
+            proofInput.required = !isCash;
+        }
+
+        methodSelect.addEventListener('change', syncProofVisibility);
+        syncProofVisibility();
+    })();
+</script>
+@endpush
 

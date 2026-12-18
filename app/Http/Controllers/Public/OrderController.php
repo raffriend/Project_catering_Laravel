@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\BankAccount;
 use App\Models\CateringPackage;
 use App\Models\Customer;
 use App\Models\Menu;
@@ -10,6 +11,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
 use App\Models\Payment;
+use App\Models\PaymentMethodSetting;
 use App\Models\Promotion;
 use App\Models\QrisSetting;
 use App\Services\ActivityLogService;
@@ -453,6 +455,8 @@ class OrderController extends Controller
 
         $latestPayment = $order->payments->sortByDesc('id')->first();
         $activeQris = QrisSetting::active();
+        $bankAccounts = BankAccount::activeList();
+        $isCashEnabled = PaymentMethodSetting::isCashEnabled();
 
         // Keep QRIS reference consistent with the payment record when available; fallback to current active QRIS
         $qrisDisplayUrl = $latestPayment?->qris_url ?? ($activeQris?->image_url);
@@ -465,7 +469,9 @@ class OrderController extends Controller
             'activeQris',
             'qrisDisplayUrl',
             'qrisTitle',
-            'isQrisAvailable'
+            'isQrisAvailable',
+            'bankAccounts',
+            'isCashEnabled'
         ));
     }
 
@@ -487,19 +493,45 @@ class OrderController extends Controller
                 ->with('error', 'Pesanan ini tidak dapat menerima unggahan pembayaran baru.');
         }
 
+        $method = $request->input('payment_method', 'qris');
+
         $validated = $request->validate([
-            'proof_image' => 'required|image|mimes:jpeg,png,jpg,webp|max:3072',
+            'payment_method' => 'nullable|in:qris,transfer,cash',
+            'payment_type' => 'nullable|in:full,dp,pelunasan',
+            'proof_image' => [
+                Rule::requiredIf(fn () => $method !== 'cash'),
+                'nullable',
+                'image',
+                'mimes:jpeg,png,jpg,webp',
+                'max:3072',
+            ],
             'notes' => 'nullable|string|max:500',
         ], [
-            'proof_image.required' => 'Silakan unggah foto / screenshot bukti pembayaran QRIS Anda.',
+            'payment_method.in' => 'Metode pembayaran yang dipilih tidak valid.',
+            'proof_image.required' => 'Silakan unggah foto / screenshot bukti pembayaran Anda.',
             'proof_image.image' => 'File bukti pembayaran harus berupa gambar yang valid.',
             'proof_image.mimes' => 'Format bukti pembayaran harus JPG, JPEG, PNG, atau WEBP.',
             'proof_image.max' => 'Ukuran file bukti maksimal 3MB.',
         ]);
 
-        $storedPath = Storage::disk('public')->putFile('payments', $request->file('proof_image'));
+        $paymentMethod = $validated['payment_method'] ?? 'qris';
+        $paymentType = $validated['payment_type'] ?? ($order->totalPaid() > 0 ? 'pelunasan' : 'full');
 
-        DB::transaction(function () use ($order, $validated, $storedPath) {
+        if ($paymentMethod === 'transfer' && BankAccount::where('is_active', true)->doesntExist()) {
+            return back()->withInput()->with('error', 'Metode Transfer Bank sedang tidak tersedia.');
+        }
+        if ($paymentMethod === 'cash' && !PaymentMethodSetting::isCashEnabled()) {
+            return back()->withInput()->with('error', 'Metode Cash / COD sedang dinonaktifkan oleh Pemilik.');
+        }
+        if ($paymentMethod === 'qris' && !QrisSetting::active()) {
+            return back()->withInput()->with('error', 'Metode QRIS sedang dinonaktifkan oleh Pemilik.');
+        }
+
+        $storedPath = $request->hasFile('proof_image')
+            ? Storage::disk('public')->putFile('payments', $request->file('proof_image'))
+            : null;
+
+        DB::transaction(function () use ($order, $validated, $storedPath, $paymentMethod, $paymentType) {
             $freshOrder = Order::whereKey($order->getKey())->lockForUpdate()->firstOrFail();
 
             // Server strictly determines payment amount from database (clients cannot tamper with amount)
@@ -514,18 +546,22 @@ class OrderController extends Controller
                 ->lockForUpdate()
                 ->first();
 
-            $activeQris = QrisSetting::active();
+            $activeQris = $paymentMethod === 'qris' ? QrisSetting::active() : null;
+            $defaultNote = $paymentMethod === 'cash'
+                ? 'Pembayaran Cash / COD saat pesanan diterima/diambil.'
+                : ($existingPending?->notes ?? null);
 
             if ($existingPending) {
                 $existingPending->update([
                     'amount' => $amountToPay,
-                    'payment_method' => 'qris',
-                    'qris_setting_id' => $existingPending->qris_setting_id ?? $activeQris?->id,
-                    'qris_image_snapshot' => $existingPending->qris_image_snapshot ?? $activeQris?->image_path,
+                    'payment_method' => $paymentMethod,
+                    'payment_type' => $paymentType,
+                    'qris_setting_id' => $activeQris?->id,
+                    'qris_image_snapshot' => $activeQris?->image_path,
                     'proof_image' => $storedPath,
                     'status' => Payment::STATUS_WAITING_VERIFICATION,
                     'payment_date' => Carbon::now('Asia/Jakarta'),
-                    'notes' => $validated['notes'] ?? $existingPending->notes,
+                    'notes' => $validated['notes'] ?? $defaultNote,
                     'rejection_reason' => null,
                 ]);
                 $payment = $existingPending;
@@ -534,14 +570,14 @@ class OrderController extends Controller
                     'order_id' => $freshOrder->id,
                     'payment_number' => 'PAY-' . date('Ymd') . '-' . strtoupper(Str::random(5)),
                     'amount' => $amountToPay,
-                    'payment_method' => 'qris',
+                    'payment_method' => $paymentMethod,
                     'qris_setting_id' => $activeQris?->id,
                     'qris_image_snapshot' => $activeQris?->image_path,
-                    'payment_type' => $freshOrder->totalPaid() > 0 ? 'pelunasan' : 'full',
+                    'payment_type' => $paymentType,
                     'proof_image' => $storedPath,
                     'status' => Payment::STATUS_WAITING_VERIFICATION,
                     'payment_date' => Carbon::now('Asia/Jakarta'),
-                    'notes' => $validated['notes'] ?? null,
+                    'notes' => $validated['notes'] ?? $defaultNote,
                 ]);
             }
 
@@ -550,8 +586,12 @@ class OrderController extends Controller
             });
         });
 
+        $successMessage = $paymentMethod === 'cash'
+            ? "Pilihan pembayaran Cash / COD untuk pesanan {$order->order_number} berhasil dicatat! Silakan siapkan pembayaran tunai saat pesanan diterima/diambil."
+            : 'Bukti pembayaran berhasil dikirim! Status pembayaran Anda kini MENUNGGU VERIFIKASI.';
+
         return redirect()->route('order.payment', ['order_number' => $order->order_number])
-            ->with('success', 'Bukti pembayaran berhasil dikirim! Status pembayaran Anda kini MENUNGGU VERIFIKASI.');
+            ->with('success', $successMessage);
     }
 
     public function summary($orderNumber)

@@ -108,10 +108,15 @@ Route::prefix('admin')->as('admin.')->middleware(['auth', 'admin'])->group(funct
     Route::post('/orders/{order}/cancellation-review', [AdminOrderController::class, 'reviewCancellation'])->name('orders.cancellation.review');
     Route::get('/orders/{order}/invoice', [AdminOrderController::class, 'invoice'])->name('orders.invoice');
 
-    // Modul Pembayaran & Pelunasan (Pemilik, Admin & Kasir Administrasi)
+    // Modul Pembayaran & Pelunasan (Pemilik & Karyawan)
     Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments.index');
     Route::post('/payments/qris', [AdminPaymentController::class, 'updateQris'])->name('payments.qris.update');
     Route::patch('/payments/qris/toggle', [AdminPaymentController::class, 'toggleQris'])->name('payments.qris.toggle');
+    Route::post('/payments/banks', [AdminPaymentController::class, 'storeBank'])->name('payments.banks.store');
+    Route::put('/payments/banks/{bankAccount}', [AdminPaymentController::class, 'updateBank'])->name('payments.banks.update');
+    Route::patch('/payments/banks/{bankAccount}/toggle', [AdminPaymentController::class, 'toggleBank'])->name('payments.banks.toggle');
+    Route::delete('/payments/banks/{bankAccount}', [AdminPaymentController::class, 'destroyBank'])->name('payments.banks.destroy');
+    Route::patch('/payments/cash/toggle', [AdminPaymentController::class, 'toggleCash'])->name('payments.cash.toggle');
     Route::get('/payments/{payment}', [AdminPaymentController::class, 'show'])->name('payments.show');
     Route::post('/payments/{payment}/verify', [AdminPaymentController::class, 'verify'])->name('payments.verify');
 
