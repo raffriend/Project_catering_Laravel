@@ -37,6 +37,49 @@
             color: #0F172B;
             font-weight: 700;
         }
+
+        .navbar-wrapper .navbar {
+            z-index: 1050;
+            overflow: visible !important;
+        }
+
+        .notification-bell-wrapper {
+            position: relative;
+            z-index: 1060;
+        }
+
+        .notification-bell-wrapper .notification-bell-btn {
+            background-color: transparent;
+            color: #ffffff;
+            border-radius: 6px;
+            transition: background-color 0.2s ease;
+        }
+
+        .notification-bell-wrapper .notification-bell-btn:hover,
+        .notification-bell-wrapper .notification-bell-btn:focus-visible,
+        .notification-bell-wrapper .notification-bell-btn[aria-expanded="true"] {
+            background-color: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            box-shadow: none;
+        }
+
+        .notification-bell-wrapper .notification-dropdown-menu {
+            position: absolute;
+            top: 80%;
+            right: 0;
+            left: auto;
+            margin-top: 4px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18) !important;
+            z-index: 1060;
+        }
+
+        @media (min-width: 992px) {
+            .navbar-dark .navbar-nav .nav-link {
+                white-space: nowrap;
+            }
+        }
     </style>
     @stack('styles')
 </head>

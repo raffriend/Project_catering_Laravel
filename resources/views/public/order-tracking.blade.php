@@ -42,18 +42,11 @@
                 <div class="col-lg-9">
                     <!-- Progress Step Bar -->
                     <div class="card border-0 shadow-sm rounded-3 p-4 mb-4">
-                        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-                            <div>
-                                <small class="text-muted text-uppercase fw-bold">Pesanan Katering</small>
-                                <div class="d-flex align-items-center gap-2">
-                                    <h4 class="fw-bold mb-0 text-primary">{{ $order->order_number }}</h4>
-                                    <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 copy-order-btn" data-order-number="{{ $order->order_number }}" title="Salin Nomor Pesanan">
-                                        <i class="fa fa-copy"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            <div>
-                                Status Saat Ini: {!! $order->status_badge !!}
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pb-3 mb-4 border-bottom">
+                            <h5 class="fw-bold mb-0"><i class="fa fa-shipping-fast text-primary me-2"></i>Status Pengiriman</h5>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <span class="text-muted small fw-semibold me-1">Status Saat Ini:</span>
+                                {!! $order->status_badge !!}
                                 {!! $order->delivery_method_badge !!}
                                 {!! $order->payment_status_badge !!}
                                 @if($order->cancellation_status_badge)
@@ -62,29 +55,27 @@
                             </div>
                         </div>
 
-                        <!-- Visual Progress Steps -->
+                        <!-- Visual Progress Steps (3 Tahap Utama) -->
                         @php
                             $normalizedStatus = \App\Models\Order::normalizeStatus($order->status);
                             $isRejectedOrCancelled = in_array($normalizedStatus, ['ditolak', 'dibatalkan'], true);
                             $steps = [
-                                ['key' => 'menunggu_konfirmasi', 'label' => 'Menunggu Konfirmasi', 'icon' => 'fa-inbox', 'step' => 1],
-                                ['key' => 'dikonfirmasi', 'label' => 'Dikonfirmasi', 'icon' => 'fa-check', 'step' => 2],
-                                ['key' => 'diproses', 'label' => 'Dimasak / Diproses', 'icon' => 'fa-utensils', 'step' => 3],
-                                ['key' => 'siap', 'label' => 'Siap', 'icon' => 'fa-box-open', 'step' => 4],
-                                ['key' => 'penyerahan', 'label' => $order->metode_penyerahan === 'ambil' ? 'Diambil Pelanggan' : 'Diantar / Diserahkan', 'icon' => 'fa-truck', 'step' => 5],
-                                ['key' => 'selesai', 'label' => 'Pesanan Selesai', 'icon' => 'fa-check-double', 'step' => 6],
+                                ['key' => 'proses_masak', 'label' => 'Proses Masak', 'icon' => 'fa-utensils', 'step' => 1],
+                                ['key' => 'antar', 'label' => 'Antar', 'icon' => 'fa-truck', 'step' => 2],
+                                ['key' => 'selesai', 'label' => 'Selesai', 'icon' => 'fa-check-double', 'step' => 3],
                             ];
                             $stepMap = [
-                                'menunggu_konfirmasi' => 1,
-                                'dikonfirmasi' => 2,
-                                'diproses' => 3,
-                                'siap' => 4,
-                                'sedang_diantar' => 5,
-                                'diserahkan' => 5,
-                                'diambil_pelanggan' => 5,
-                                'selesai' => 6,
+                                'menunggu_konfirmasi' => 0,
+                                'dikonfirmasi' => 1,
+                                'diproses' => 1,
+                                'siap' => 1,
+                                'sedang_diantar' => 2,
+                                'dikirim' => 2,
+                                'diserahkan' => 2,
+                                'diambil_pelanggan' => 2,
+                                'selesai' => 3,
                             ];
-                            $currentStep = $stepMap[$normalizedStatus] ?? 1;
+                            $currentStep = $stepMap[$normalizedStatus] ?? 0;
                         @endphp
 
                         @if($isRejectedOrCancelled)
@@ -93,11 +84,11 @@
                                 Pesanan ini berstatus <strong>{{ $order->status_label }}</strong>.
                             </div>
                         @else
-                            <div class="row text-center position-relative py-3">
+                            <div class="row text-center position-relative py-3 g-3">
                                 @foreach($steps as $info)
-                                    <div class="col">
-                                        <div class="rounded-circle mx-auto mb-2 d-flex align-items-center justify-content-center {{ $currentStep >= $info['step'] ? 'bg-primary text-white shadow' : 'bg-light text-muted border' }}" style="width: 50px; height: 50px;">
-                                            <i class="fa {{ $info['icon'] }}"></i>
+                                    <div class="col-4">
+                                        <div class="rounded-circle mx-auto mb-2 d-flex align-items-center justify-content-center {{ $currentStep >= $info['step'] ? 'bg-primary text-white shadow-sm' : 'bg-light text-muted border' }}" style="width: 54px; height: 54px;">
+                                            <i class="fa {{ $info['icon'] }} fa-lg"></i>
                                         </div>
                                         <small class="d-block fw-bold {{ $currentStep >= $info['step'] ? 'text-dark' : 'text-muted' }}">{{ $info['label'] }}</small>
                                     </div>
@@ -109,7 +100,7 @@
                             <div class="border-top pt-3 mt-3">
                                 <small class="text-muted text-uppercase fw-bold d-block mb-2">Riwayat Status Pesanan</small>
                                 <ul class="list-unstyled mb-0 small">
-                                    @foreach($order->statusHistories as $history)
+                                    @foreach($order->statusHistories->take(5) as $history)
                                         <li class="mb-1">
                                             <span class="badge bg-light text-dark border me-1">{{ optional($history->changed_at_display)->format('d/m/Y H:i') ?? '-' }}</span>
                                             <strong>{{ \App\Models\Order::STATUS_LABELS[$history->new_status] ?? $history->new_status }}</strong>
@@ -134,69 +125,6 @@
                         @endif
                     </div>
 
-                    <!-- Order Info & Item Details -->
-                    <div class="card border-0 shadow-sm rounded-3 p-4 mb-4">
-                        <h5 class="fw-bold mb-3 border-bottom pb-2"><i class="fa fa-info-circle text-primary me-2"></i>{{ $order->metode_penyerahan === 'ambil' ? 'Rincian Pengambilan Mandiri' : 'Rincian Pengiriman' }}</h5>
-                        <div class="row g-3 mb-4">
-                            <div class="col-sm-6">
-                                <small class="text-muted d-block">Penerima:</small>
-                                <strong>{{ $order->customer_name }} ({{ $order->customer_phone }})</strong>
-                                <div class="mt-1">{!! $order->delivery_method_badge !!}</div>
-                                <small class="text-muted d-block mt-1">{{ $order->delivery_address_display }}</small>
-                            </div>
-                            <div class="col-sm-6 text-sm-end">
-                                <small class="text-muted d-block">{{ $order->metode_penyerahan === 'ambil' ? 'Waktu Pengambilan:' : 'Waktu Pengantaran:' }}</small>
-                                <strong class="text-primary fs-5">{{ $order->delivery_date ? $order->delivery_date->format('d M Y') : '-' }}</strong>
-                                <span class="d-block text-muted">{{ $order->delivery_time ? 'Pukul ' . date('H:i', strtotime($order->delivery_time)) . ' WIB' : '-' }}</span>
-                            </div>
-                        </div>
-
-                        <!-- Items Table -->
-                        <div class="table-responsive">
-                            <table class="table table-bordered mb-0">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>Item Pesanan</th>
-                                        <th class="text-center" style="width: 100px;">Porsi</th>
-                                        <th class="text-end" style="width: 140px;">Subtotal</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($order->items as $item)
-                                        <tr>
-                                            <td>
-                                                <strong class="d-block">{{ $item->item_name }}</strong>
-                                                @if($item->variant)
-                                                    <span class="badge bg-info text-dark mb-1">Variasi: {{ $item->variant }}</span>
-                                                @endif
-                                                <small class="text-muted d-block">@ {{ $item->formatted_price }}</small>
-                                            </td>
-                                            <td class="text-center">{{ $item->quantity }} Porsi</td>
-                                            <td class="text-end fw-bold">{{ $item->formatted_subtotal }}</td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                                <tfoot>
-                                    @if($order->discount_amount > 0)
-                                        <tr>
-                                            <th colspan="2" class="text-end text-success">Diskon:</th>
-                                            <td class="text-end text-success fw-bold">- Rp {{ number_format($order->discount_amount, 0, ',', '.') }}</td>
-                                        </tr>
-                                    @endif
-                                    <tr class="table-active">
-                                        <th colspan="2" class="text-end">Total Tagihan:</th>
-                                        <td class="text-end fw-bold text-primary fs-5">{{ $order->formatted_total }}</td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-
-                        @if($order->bonus_info)
-                            <div class="alert alert-warning border border-warning mt-3 mb-0">
-                                <i class="fa fa-gift text-danger me-2"></i><strong>Bonus Pesanan:</strong> {{ $order->bonus_info }}
-                            </div>
-                        @endif
-                    </div>
 
                     <!-- Payment Section: History & Upload Form -->
                     <div class="card border-0 shadow-sm rounded-3 p-4 mb-4">
@@ -326,17 +254,4 @@
     </div>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-    document.querySelectorAll('.copy-order-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            const code = btn.getAttribute('data-order-number');
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(code);
-            }
-        });
-    });
-</script>
-@endpush
 

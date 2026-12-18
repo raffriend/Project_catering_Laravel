@@ -5,11 +5,12 @@
 
 <div class="dropdown notification-bell-wrapper {{ $isPublic ? 'nav-item d-flex align-items-center me-2' : 'me-3' }}">
     <button
-        class="btn btn-sm position-relative {{ $isPublic ? 'btn-outline-light border-0 text-white px-2 py-2' : 'btn-light border rounded-circle d-flex align-items-center justify-content-center' }}"
+        class="btn btn-sm position-relative {{ $isPublic ? 'notification-bell-btn border-0 text-white px-2 py-2' : 'btn-light border rounded-circle d-flex align-items-center justify-content-center' }}"
         style="{{ $isPublic ? '' : 'width: 40px; height: 40px;' }}"
         type="button"
         id="notificationBellDropdown"
         data-bs-toggle="dropdown"
+        data-bs-display="static"
         data-bs-auto-close="outside"
         aria-expanded="false"
         aria-label="Notifikasi"
@@ -23,7 +24,7 @@
         @endif
     </button>
 
-    <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-0 mt-2" aria-labelledby="notificationBellDropdown" style="width: 350px; max-width: 92vw;">
+    <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-0 notification-dropdown-menu" aria-labelledby="notificationBellDropdown" style="width: 315px; max-width: 92vw; z-index: 1060;">
         <div class="d-flex justify-content-between align-items-center px-3 py-2 bg-dark text-white rounded-top">
             <div class="fw-bold small">
                 <i class="fa fa-bell text-warning me-1"></i> Notifikasi
@@ -41,7 +42,7 @@
             @endif
         </div>
 
-        <div style="max-height: 360px; overflow-y: auto;">
+        <div class="notification-list-scroll" style="max-height: 360px; overflow-y: auto; overscroll-behavior: contain;">
             @forelse($bellNotifications as $notif)
                 @php
                     $data = $notif->data ?? [];
