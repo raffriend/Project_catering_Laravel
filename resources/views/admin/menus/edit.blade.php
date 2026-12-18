@@ -67,8 +67,17 @@
 
                     <div class="col-12">
                         <label for="description" class="form-label fw-bold">Deskripsi Menu & Komposisi</label>
-                        <textarea class="form-control @error('description') is-invalid @enderror" id="description" name="description" rows="3">{{ old('description', $menu->description) }}</textarea>
+                        <textarea class="form-control @error('description') is-invalid @enderror" id="description" name="description" rows="2">{{ old('description', $menu->description) }}</textarea>
                         @error('description')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="col-12">
+                        <label for="variants_text" class="form-label fw-bold">Variasi Lauk (Opsional, satu variasi per baris)</label>
+                        <textarea class="form-control @error('variants_text') is-invalid @enderror" id="variants_text" name="variants_text" rows="4" placeholder="Kosongkan jika menu tidak memiliki variasi lauk tambahan">{{ old('variants_text', implode("\n", $menu->variant_list)) }}</textarea>
+                        <small class="text-muted">Pelanggan dapat memilih salah satu variasi lauk saat memesan nasi kotak.</small>
+                        @error('variants_text')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
@@ -77,21 +86,28 @@
                         <div class="p-3 bg-light rounded-3">
                             <div class="fw-bold mb-2">Pengaturan Status Menu:</div>
                             <div class="row g-3">
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <div class="form-check form-switch">
                                         <input class="form-check-input" type="checkbox" id="is_available" name="is_available" value="1" {{ old('is_available', $menu->is_available) ? 'checked' : '' }}>
                                         <label class="form-check-label fw-semibold" for="is_available">Stok Tersedia</label>
                                     </div>
                                     <small class="text-muted">Dapat dipesan pelanggan</small>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="is_nasi_kotak" name="is_nasi_kotak" value="1" {{ old('is_nasi_kotak', $menu->is_nasi_kotak) ? 'checked' : '' }}>
+                                        <label class="form-check-label fw-semibold" for="is_nasi_kotak">Produk Nasi Kotak</label>
+                                    </div>
+                                    <small class="text-muted">Tanpa minimal 100 porsi</small>
+                                </div>
+                                <div class="col-md-3">
                                     <div class="form-check form-switch">
                                         <input class="form-check-input" type="checkbox" id="is_daily" name="is_daily" value="1" {{ old('is_daily', $menu->is_daily) ? 'checked' : '' }}>
                                         <label class="form-check-label fw-semibold" for="is_daily">Menu Harian</label>
                                     </div>
                                     <small class="text-muted">Tersedia setiap hari</small>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <div class="form-check form-switch">
                                         <input class="form-check-input" type="checkbox" id="is_popular" name="is_popular" value="1" {{ old('is_popular', $menu->is_popular) ? 'checked' : '' }}>
                                         <label class="form-check-label fw-semibold" for="is_popular">Menu Populer / Favorit</label>

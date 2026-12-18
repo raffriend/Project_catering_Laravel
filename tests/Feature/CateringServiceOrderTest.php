@@ -64,7 +64,7 @@ class CateringServiceOrderTest extends TestCase
 
         $order = Order::first();
         $this->assertNotNull($order);
-        $response->assertRedirect(route('order.summary', $order->order_number));
+        $response->assertRedirect(route('order.payment', $order->order_number));
         $this->assertEquals($customer->id, $order->user_id);
         $this->assertEquals('household', $order->catering_service_type);
         $this->assertEquals('catering_paket', $order->order_type);
@@ -98,7 +98,7 @@ class CateringServiceOrderTest extends TestCase
 
         $order = Order::first();
         $this->assertNotNull($order);
-        $response->assertRedirect(route('order.summary', $order->order_number));
+        $response->assertRedirect(route('order.payment', $order->order_number));
         $this->assertEquals('institution', $order->catering_service_type);
         $this->assertEquals('catering_custom', $order->order_type);
         $this->assertEquals('Dinas Perhubungan', $order->institution_name);
@@ -128,7 +128,7 @@ class CateringServiceOrderTest extends TestCase
 
         $order = Order::first();
         $this->assertNotNull($order);
-        $response->assertRedirect(route('order.summary', $order->order_number));
+        $response->assertRedirect(route('order.payment', $order->order_number));
         $this->assertEquals('event', $order->catering_service_type);
         $this->assertEquals('Seminar Nasional', $order->event_type);
         $this->assertEquals(750000, (float) $order->total_amount);

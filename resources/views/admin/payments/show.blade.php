@@ -9,17 +9,30 @@
     <div class="col-lg-6">
         <div class="card border-0 shadow-sm rounded-3 p-4 text-center">
             <h5 class="fw-bold mb-3 text-start"><i class="fa fa-image text-primary me-2"></i>Foto Bukti Transfer / Resi</h5>
-            @if($payment->proof_image)
+            @if($payment->proof_url)
                 <div class="p-2 border rounded bg-light mb-3">
-                    <img src="{{ asset($payment->proof_image) }}" alt="Bukti Transfer" class="img-fluid rounded" style="max-height: 480px; object-fit: contain;">
+                    <img src="{{ $payment->proof_url }}" alt="Bukti Pembayaran" class="img-fluid rounded" style="max-height: 480px; object-fit: contain;">
                 </div>
-                <a href="{{ asset($payment->proof_image) }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                <a href="{{ $payment->proof_url }}" target="_blank" class="btn btn-outline-primary btn-sm">
                     <i class="fa fa-external-link-alt me-1"></i> Buka Gambar Ukuran Asli
                 </a>
             @else
                 <div class="py-5 text-muted">
                     <i class="fa fa-image fa-3x mb-2 text-secondary opacity-50"></i>
-                    <p>Tidak ada lampiran foto bukti (Pembayaran Cash / Tunai Langsung).</p>
+                    <p>Pelanggan belum mengunggah bukti pembayaran.</p>
+                </div>
+            @endif
+
+            @if($payment->qris_url)
+                <div class="mt-4 pt-3 border-top text-start">
+                    <small class="fw-bold text-muted d-block mb-2"><i class="fa fa-qrcode me-1"></i>Referensi QRIS Saat Transaksi Dibuat:</small>
+                    <div class="d-flex align-items-center gap-3 p-2 bg-light rounded border">
+                        <img src="{{ $payment->qris_url }}" alt="Referensi QRIS" style="width: 72px; height: 72px; object-fit: contain;" class="rounded bg-white border">
+                        <div class="small text-muted">
+                            <strong>{{ $payment->qrisSetting->title ?? 'QRIS Transaksi' }}</strong>
+                            <div>Riwayat QRIS transaksi ini tersimpan terpisah dan tidak berubah apabila QRIS baru diunggah.</div>
+                        </div>
+                    </div>
                 </div>
             @endif
         </div>
@@ -49,8 +62,15 @@
                 </div>
                 @if($payment->notes)
                     <div class="col-12">
-                        <small class="text-muted d-block">Catatan Pelanggan:</small>
+                        <small class="text-muted d-block">Catatan Pelanggan / Petugas:</small>
                         <div class="p-2 bg-light rounded">{{ $payment->notes }}</div>
+                    </div>
+                @endif
+                @if($payment->rejection_reason)
+                    <div class="col-12">
+                        <div class="alert alert-danger py-2 mb-0 small">
+                            <strong>Alasan Penolakan:</strong> {{ $payment->rejection_reason }}
+                        </div>
                     </div>
                 @endif
             </div>
@@ -78,15 +98,15 @@
             <form action="{{ route('admin.payments.verify', $payment->id) }}" method="POST">
                 @csrf
                 <div class="mb-3">
-                    <label class="form-label small fw-bold">Catatan Verifikator (Opsional):</label>
-                    <input type="text" name="notes" class="form-control" placeholder="Contoh: Dana telah masuk rekening BCA">
+                    <label class="form-label small fw-bold">Catatan Verifikasi / Alasan Penolakan:</label>
+                    <input type="text" name="notes" class="form-control" placeholder="Contoh: Dana masuk sesuai nominal / Bukti buram, mohon unggah ulang">
                 </div>
 
                 <div class="d-flex gap-2">
                     <button type="submit" name="status" value="diterima" class="btn btn-success flex-fill py-2">
-                        <i class="fa fa-check-circle me-1"></i> Terima & Sahkan
+                        <i class="fa fa-check-circle me-1"></i> Setujui &amp; Verifikasi
                     </button>
-                    <button type="submit" name="status" value="ditolak" class="btn btn-danger flex-fill py-2" onclick="return confirm('Tolak bukti pembayaran ini?');">
+                    <button type="submit" name="status" value="ditolak" class="btn btn-danger flex-fill py-2" onclick="return confirm('Tolak bukti pembayaran ini? Pelanggan akan diminta mengunggah ulang.');">
                         <i class="fa fa-times-circle me-1"></i> Tolak Pembayaran
                     </button>
                 </div>

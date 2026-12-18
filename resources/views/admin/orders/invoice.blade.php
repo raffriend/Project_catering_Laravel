@@ -72,6 +72,9 @@
                     <td>{{ $idx + 1 }}</td>
                     <td>
                         <strong>{{ $item->item_name }}</strong>
+                        @if($item->variant)
+                            <span class="badge bg-info text-dark">Variasi: {{ $item->variant }}</span>
+                        @endif
                         @if($item->notes)
                             <small class="text-muted d-block">{{ $item->notes }}</small>
                         @endif

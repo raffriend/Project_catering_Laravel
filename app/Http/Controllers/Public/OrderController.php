@@ -9,7 +9,9 @@ use App\Models\Menu;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
+use App\Models\Payment;
 use App\Models\Promotion;
+use App\Models\QrisSetting;
 use App\Services\ActivityLogService;
 use App\Services\NotificationService;
 use Carbon\Carbon;
@@ -17,21 +19,36 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
 {
     public function showForm(Request $request)
     {
-        // Pengunjung tanpa akun diarahkan ke login/register terlebih dahulu
         if (!Auth::check()) {
             return redirect()->guest(route('login'))
                 ->with('info', 'Silakan masuk ke akun Anda atau daftar terlebih dahulu untuk melakukan pemesanan katering.');
         }
 
-        $packages = CateringPackage::where('is_active', true)->get();
-        $menus = Menu::where('is_available', true)->get();
+        $packages = CateringPackage::where('is_active', true)
+            ->orderBy('price_per_package')
+            ->get();
+
+        $menus = Menu::with('category')
+            ->where('is_available', true)
+            ->whereHas('category', fn ($q) => $q->where('is_active', true))
+            ->orderBy('id')
+            ->get();
+
         $selectedPackageId = $request->query('package_id');
+        $selectedMenuId = $request->query('menu_id');
+        $selectedOrderType = $request->query('order_type');
+        if (!in_array($selectedOrderType, ['catering_paket', 'catering_custom'], true)) {
+            $selectedOrderType = $selectedMenuId ? 'catering_custom' : 'catering_paket';
+        }
+
         $selectedServiceType = in_array($request->query('service_type'), ['household', 'institution', 'event'])
             ? $request->query('service_type')
             : 'household';
@@ -43,12 +60,20 @@ class OrderController extends Controller
 
         $currentUser = Auth::user();
 
-        return view('public.order-form', compact('packages', 'menus', 'selectedPackageId', 'selectedServiceType', 'activePromos', 'currentUser'));
+        return view('public.order-form', compact(
+            'packages',
+            'menus',
+            'selectedPackageId',
+            'selectedMenuId',
+            'selectedOrderType',
+            'selectedServiceType',
+            'activePromos',
+            'currentUser'
+        ));
     }
 
     public function submitOrder(Request $request)
     {
-        // Pastikan harus terautentikasi
         if (!Auth::check()) {
             return redirect()->guest(route('login'))
                 ->with('info', 'Silakan masuk ke akun Anda atau daftar terlebih dahulu untuk melakukan pemesanan katering.');
@@ -87,15 +112,17 @@ class OrderController extends Controller
             // Spesifik Layanan Acara
             'event_type' => 'required_if:catering_service_type,event|nullable|string|max:255',
 
-            // Paket Katering
+            // Paket Katering Prasmanan
             'package_id' => 'required_if:order_type,catering_paket|nullable|exists:catering_packages,id',
             'package_quantity' => 'required_if:order_type,catering_paket|nullable|integer|min:1',
 
-            // Custom Menu
+            // Katering Nasi Kotak / Menu Pilihan
             'menu_ids' => 'required_if:order_type,catering_custom|nullable|array',
             'menu_ids.*' => 'exists:menus,id',
             'menu_quantities' => 'required_if:order_type,catering_custom|nullable|array',
-            'menu_quantities.*' => 'integer|min:1',
+            'menu_quantities.*' => 'integer|min:0',
+            'menu_variants' => 'nullable|array',
+            'menu_variants.*' => 'nullable|string|max:120',
         ], [
             'catering_service_type.required' => 'Jenis layanan katering wajib dipilih.',
             'catering_service_type.in' => 'Jenis layanan katering tidak valid.',
@@ -120,7 +147,6 @@ class OrderController extends Controller
                 ? (!empty($validated['delivery_address']) ? $validated['delivery_address'] : null)
                 : $validated['delivery_address'];
 
-            // Find or create Customer
             $customer = Customer::firstOrCreate(
                 ['phone' => $validated['customer_phone']],
                 [
@@ -132,7 +158,6 @@ class OrderController extends Controller
                 ]
             );
 
-            // Jika customer belum punya user_id, hubungkan ke user saat ini
             if (!$customer->user_id) {
                 $customer->update(['user_id' => $user->id]);
             }
@@ -142,15 +167,20 @@ class OrderController extends Controller
             $itemsData = [];
 
             if ($validated['order_type'] === 'catering_paket') {
-                $package = CateringPackage::findOrFail($validated['package_id']);
-                $qty = (int)$validated['package_quantity'];
+                $package = CateringPackage::where('id', $validated['package_id'])
+                    ->where('is_active', true)
+                    ->first();
 
-                // Validate minimum order
+                if (!$package) {
+                    return back()->withInput()->with('error', 'Paket katering yang dipilih sedang tidak tersedia.');
+                }
+
+                $qty = (int) $validated['package_quantity'];
                 if ($qty < $package->min_order) {
                     return back()->withInput()->with('error', "Minimal pemesanan untuk {$package->name} adalah {$package->min_order} porsi.");
                 }
 
-                $itemSubtotal = $package->price_per_package * $qty;
+                $itemSubtotal = (float) $package->price_per_package * $qty;
                 $subtotal += $itemSubtotal;
                 $totalQuantity += $qty;
 
@@ -158,40 +188,57 @@ class OrderController extends Controller
                     'catering_package_id' => $package->id,
                     'menu_id' => null,
                     'item_name' => $package->name,
+                    'variant' => null,
                     'unit_price' => $package->price_per_package,
                     'quantity' => $qty,
                     'subtotal' => $itemSubtotal,
-                    'notes' => 'Paket Katering Lengkap',
+                    'notes' => $package->isPrasmanan() ? 'Katering Prasmanan' : 'Paket Katering Lengkap',
                 ];
             } else {
-                // Custom menu selection
-                foreach ($request->menu_ids ?? [] as $menuId) {
-                    $qty = (int)($request->menu_quantities[$menuId] ?? 0);
-                    if ($qty > 0) {
-                        $menu = Menu::findOrFail($menuId);
-                        $itemSubtotal = $menu->price * $qty;
-                        $subtotal += $itemSubtotal;
-                        $totalQuantity += $qty;
-
-                        $itemsData[] = [
-                            'catering_package_id' => null,
-                            'menu_id' => $menu->id,
-                            'item_name' => $menu->name,
-                            'unit_price' => $menu->price,
-                            'quantity' => $qty,
-                            'subtotal' => $itemSubtotal,
-                            'notes' => null,
-                        ];
+                $submittedIds = array_unique($request->input('menu_ids', []));
+                foreach ($submittedIds as $menuId) {
+                    $qty = (int) ($request->input("menu_quantities.{$menuId}", 0));
+                    if ($qty <= 0) {
+                        continue;
                     }
+
+                    $menu = Menu::with('category')->findOrFail($menuId);
+                    if (!$menu->is_available || ($menu->category && !$menu->category->is_active)) {
+                        return back()->withInput()->with('error', "Menu {$menu->name} sedang tidak tersedia.");
+                    }
+
+                    $selectedVariant = null;
+                    if ($menu->hasVariants()) {
+                        $rawVariant = trim((string) $request->input("menu_variants.{$menuId}", ''));
+                        if ($rawVariant === '' || !in_array($rawVariant, $menu->variant_list, true)) {
+                            return back()->withInput()
+                                ->withErrors(["menu_variants.{$menuId}" => "Silakan pilih variasi lauk yang valid untuk {$menu->name}."])
+                                ->with('error', "Silakan pilih variasi lauk untuk menu {$menu->name}.");
+                        }
+                        $selectedVariant = $rawVariant;
+                    }
+
+                    $itemSubtotal = (float) $menu->price * $qty;
+                    $subtotal += $itemSubtotal;
+                    $totalQuantity += $qty;
+
+                    $itemsData[] = [
+                        'catering_package_id' => null,
+                        'menu_id' => $menu->id,
+                        'item_name' => $menu->name,
+                        'variant' => $selectedVariant,
+                        'unit_price' => $menu->price,
+                        'quantity' => $qty,
+                        'subtotal' => $itemSubtotal,
+                        'notes' => $menu->is_nasi_kotak ? 'Katering Nasi Kotak' : null,
+                    ];
                 }
             }
 
-            if ($subtotal <= 0) {
+            if ($subtotal <= 0 || empty($itemsData)) {
                 return back()->withInput()->with('error', 'Jumlah pesanan tidak boleh kosong.');
             }
 
-            // Hitung Otomatis Promo & Bonus:
-            // "Pesan 50 box mendapatkan bonus 1 loyang bolu"
             $matchedPromotion = null;
             $discountAmount = 0;
             $bonusInfo = null;
@@ -221,14 +268,12 @@ class OrderController extends Controller
                 }
             }
 
-            // Default fallback bonus if >= 50 portion
             if (!$bonusInfo && $totalQuantity >= 50) {
                 $bonusInfo = 'Gratis 1 Loyang Bolu Panggang Lembut (Promo 50 Box)';
             }
 
             $finalAmount = max(0, $subtotal - $discountAmount);
 
-            // Create Order with server-generated order number and collision retry
             $order = null;
             $attempts = 0;
             while ($order === null) {
@@ -274,11 +319,25 @@ class OrderController extends Controller
                 }
             }
 
-            // Create Order Items
             foreach ($itemsData as $item) {
                 $item['order_id'] = $order->id;
                 OrderItem::create($item);
             }
+
+            // Create initial QRIS payment record with status waiting for payment (not paid automatically)
+            $activeQris = QrisSetting::active();
+            Payment::create([
+                'order_id' => $order->id,
+                'payment_number' => 'PAY-' . date('Ymd') . '-' . strtoupper(Str::random(5)),
+                'amount' => $order->total_amount,
+                'payment_method' => 'qris',
+                'qris_setting_id' => $activeQris?->id,
+                'qris_image_snapshot' => $activeQris?->image_path,
+                'payment_type' => 'full',
+                'status' => Payment::STATUS_WAITING_PAYMENT,
+                'payment_date' => Carbon::now('Asia/Jakarta'),
+                'notes' => 'Menunggu pembayaran QRIS oleh pelanggan.',
+            ]);
 
             OrderStatusHistory::recordForOrder(
                 $order,
@@ -306,9 +365,127 @@ class OrderController extends Controller
                 app(NotificationService::class)->notifyOrderCreated($order);
             });
 
-            return redirect()->route('order.summary', ['order_number' => $order->order_number])
-                ->with('success', "Pesanan katering Anda ({$order->order_number}) berhasil dibuat! Simpan nomor pesanan ini untuk melacak status pesanan Anda.");
+            return redirect()->route('order.payment', ['order_number' => $order->order_number])
+                ->with('success', "Pesanan {$order->order_number} berhasil dibuat! Silakan selesaikan pembayaran QRIS dan unggah bukti pembayaran Anda.");
         });
+    }
+
+    public function showPayment(string $orderNumber)
+    {
+        if (!Auth::check()) {
+            return redirect()->guest(route('login'))
+                ->with('info', 'Silakan masuk ke akun Anda untuk melakukan pembayaran pesanan.');
+        }
+
+        $order = Order::with(['items.menu', 'items.cateringPackage', 'promotion', 'payments.qrisSetting', 'payments.verifier'])
+            ->where('order_number', $orderNumber)
+            ->firstOrFail();
+
+        if (!Auth::user()->isManager() && $order->user_id !== Auth::id()) {
+            abort(403, 'Anda tidak memiliki hak akses pada pesanan ini.');
+        }
+
+        $latestPayment = $order->payments->sortByDesc('id')->first();
+        $activeQris = QrisSetting::active();
+
+        // Keep QRIS reference consistent with the payment record when available; fallback to current active QRIS
+        $qrisDisplayUrl = $latestPayment?->qris_url ?? ($activeQris?->image_url);
+        $qrisTitle = $latestPayment?->qrisSetting?->title ?? ($activeQris?->title ?? 'QRIS Resmi CV. Kedai Agung');
+        $isQrisAvailable = (bool) ($qrisDisplayUrl && ($latestPayment?->qris_setting_id || $activeQris?->is_active));
+
+        return view('public.order-payment', compact(
+            'order',
+            'latestPayment',
+            'activeQris',
+            'qrisDisplayUrl',
+            'qrisTitle',
+            'isQrisAvailable'
+        ));
+    }
+
+    public function submitPaymentProof(Request $request, string $orderNumber)
+    {
+        if (!Auth::check()) {
+            return redirect()->guest(route('login'))
+                ->with('info', 'Silakan masuk ke akun Anda untuk mengunggah bukti pembayaran.');
+        }
+
+        $order = Order::where('order_number', $orderNumber)->firstOrFail();
+
+        if (!Auth::user()->isManager() && $order->user_id !== Auth::id()) {
+            abort(403, 'Anda tidak memiliki hak akses pada pesanan ini.');
+        }
+
+        if ($order->payment_status === 'lunas' || in_array(Order::normalizeStatus($order->status), [Order::STATUS_DIBATALKAN, Order::STATUS_DITOLAK], true)) {
+            return redirect()->route('order.payment', ['order_number' => $order->order_number])
+                ->with('error', 'Pesanan ini tidak dapat menerima unggahan pembayaran baru.');
+        }
+
+        $validated = $request->validate([
+            'proof_image' => 'required|image|mimes:jpeg,png,jpg,webp|max:3072',
+            'notes' => 'nullable|string|max:500',
+        ], [
+            'proof_image.required' => 'Silakan unggah foto / screenshot bukti pembayaran QRIS Anda.',
+            'proof_image.image' => 'File bukti pembayaran harus berupa gambar yang valid.',
+            'proof_image.mimes' => 'Format bukti pembayaran harus JPG, JPEG, PNG, atau WEBP.',
+            'proof_image.max' => 'Ukuran file bukti maksimal 3MB.',
+        ]);
+
+        $storedPath = Storage::disk('public')->putFile('payments', $request->file('proof_image'));
+
+        DB::transaction(function () use ($order, $validated, $storedPath) {
+            $freshOrder = Order::whereKey($order->getKey())->lockForUpdate()->firstOrFail();
+
+            // Server strictly determines payment amount from database (clients cannot tamper with amount)
+            $amountToPay = $freshOrder->remainingPayment();
+            if ($amountToPay <= 0) {
+                $amountToPay = (float) $freshOrder->total_amount;
+            }
+
+            $existingPending = Payment::where('order_id', $freshOrder->id)
+                ->whereIn('status', [Payment::STATUS_WAITING_PAYMENT, Payment::STATUS_REJECTED])
+                ->latest('id')
+                ->lockForUpdate()
+                ->first();
+
+            $activeQris = QrisSetting::active();
+
+            if ($existingPending) {
+                $existingPending->update([
+                    'amount' => $amountToPay,
+                    'payment_method' => 'qris',
+                    'qris_setting_id' => $existingPending->qris_setting_id ?? $activeQris?->id,
+                    'qris_image_snapshot' => $existingPending->qris_image_snapshot ?? $activeQris?->image_path,
+                    'proof_image' => $storedPath,
+                    'status' => Payment::STATUS_WAITING_VERIFICATION,
+                    'payment_date' => Carbon::now('Asia/Jakarta'),
+                    'notes' => $validated['notes'] ?? $existingPending->notes,
+                    'rejection_reason' => null,
+                ]);
+                $payment = $existingPending;
+            } else {
+                $payment = Payment::create([
+                    'order_id' => $freshOrder->id,
+                    'payment_number' => 'PAY-' . date('Ymd') . '-' . strtoupper(Str::random(5)),
+                    'amount' => $amountToPay,
+                    'payment_method' => 'qris',
+                    'qris_setting_id' => $activeQris?->id,
+                    'qris_image_snapshot' => $activeQris?->image_path,
+                    'payment_type' => $freshOrder->totalPaid() > 0 ? 'pelunasan' : 'full',
+                    'proof_image' => $storedPath,
+                    'status' => Payment::STATUS_WAITING_VERIFICATION,
+                    'payment_date' => Carbon::now('Asia/Jakarta'),
+                    'notes' => $validated['notes'] ?? null,
+                ]);
+            }
+
+            DB::afterCommit(function () use ($freshOrder, $payment) {
+                app(NotificationService::class)->notifyPaymentSubmitted($freshOrder, $payment);
+            });
+        });
+
+        return redirect()->route('order.payment', ['order_number' => $order->order_number])
+            ->with('success', 'Bukti pembayaran berhasil dikirim! Status pembayaran Anda kini MENUNGGU VERIFIKASI.');
     }
 
     public function summary($orderNumber)
@@ -327,5 +504,42 @@ class OrderController extends Controller
         }
 
         return view('public.order-summary', compact('order'));
+    }
+
+    public function serveQrisImage(QrisSetting $qrisSetting)
+    {
+        if (!$qrisSetting->image_path || !Storage::disk('public')->exists($qrisSetting->image_path)) {
+            abort(404);
+        }
+
+        return Storage::disk('public')->response($qrisSetting->image_path);
+    }
+
+    public function servePaymentProof(Payment $payment)
+    {
+        $order = $payment->order;
+        if (!$order || (!Auth::user()->isManager() && $order->user_id !== Auth::id())) {
+            abort(403, 'Anda tidak memiliki izin melihat bukti pembayaran ini.');
+        }
+
+        if (!$payment->proof_image || !Storage::disk('public')->exists($payment->proof_image)) {
+            abort(404);
+        }
+
+        return Storage::disk('public')->response($payment->proof_image);
+    }
+
+    public function servePaymentQrisSnapshot(Payment $payment)
+    {
+        $order = $payment->order;
+        if (!$order || (!Auth::user()->isManager() && $order->user_id !== Auth::id())) {
+            abort(403, 'Anda tidak memiliki izin melihat referensi QRIS transaksi ini.');
+        }
+
+        if (!$payment->qris_image_snapshot || !Storage::disk('public')->exists($payment->qris_image_snapshot)) {
+            abort(404);
+        }
+
+        return Storage::disk('public')->response($payment->qris_image_snapshot);
     }
 }

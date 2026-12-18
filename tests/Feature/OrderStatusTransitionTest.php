@@ -125,7 +125,7 @@ class OrderStatusTransitionTest extends TestCase
         ]);
 
         $order = Order::firstOrFail();
-        $submitResponse->assertRedirect(route('order.summary', $order->order_number));
+        $submitResponse->assertRedirect(route('order.payment', $order->order_number));
         $this->assertSame(Order::STATUS_MENUNGGU_KONFIRMASI, $order->status);
         $this->assertSame(Order::DELIVERY_ANTAR, $order->metode_penyerahan);
         $this->assertDatabaseHas('order_status_histories', [

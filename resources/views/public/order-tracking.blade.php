@@ -166,9 +166,12 @@
                                         <tr>
                                             <td>
                                                 <strong class="d-block">{{ $item->item_name }}</strong>
-                                                <small class="text-muted">@ {{ $item->formatted_price }}</small>
+                                                @if($item->variant)
+                                                    <span class="badge bg-info text-dark mb-1">Variasi: {{ $item->variant }}</span>
+                                                @endif
+                                                <small class="text-muted d-block">@ {{ $item->formatted_price }}</small>
                                             </td>
-                                            <td class="text-center">{{ $item->quantity }} Box</td>
+                                            <td class="text-center">{{ $item->quantity }} Porsi</td>
                                             <td class="text-end fw-bold">{{ $item->formatted_subtotal }}</td>
                                         </tr>
                                     @endforeach
@@ -223,10 +226,14 @@
                                                 <td><span class="badge bg-secondary text-uppercase">{{ $payment->payment_method }}</span></td>
                                                 <td><span class="badge bg-light text-dark border text-uppercase">{{ $payment->payment_type }}</span></td>
                                                 <td class="fw-bold text-success">{{ $payment->formatted_amount }}</td>
-                                                <td>{!! $payment->status_badge !!}</td>
+                                                <td>{!! $payment->status_badge !!}
+                                                    @if($payment->status === \App\Models\Payment::STATUS_REJECTED && $payment->rejection_reason)
+                                                        <small class="text-danger d-block">{{ $payment->rejection_reason }}</small>
+                                                    @endif
+                                                </td>
                                                 <td class="text-center">
-                                                    @if($payment->proof_image)
-                                                        <a href="{{ asset($payment->proof_image) }}" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2">
+                                                    @if($payment->proof_url)
+                                                        <a href="{{ $payment->proof_url }}" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2">
                                                             <i class="fa fa-image"></i> Lihat
                                                         </a>
                                                     @else
@@ -244,8 +251,17 @@
                             </div>
                         @endif
 
-                        <!-- Form Upload Bukti Transfer -->
+                        <!-- Form Upload Bukti / Akses Halaman QRIS -->
                         @if($order->payment_status !== 'lunas')
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 p-3 bg-primary bg-opacity-10 rounded-3 border border-primary">
+                                <div>
+                                    <strong class="d-block text-dark"><i class="fa fa-qrcode text-primary me-1"></i>Pembayaran QRIS Otomatis</strong>
+                                    <small class="text-muted">Scan QRIS resmi CV. Kedai Agung &amp; unggah bukti pembayaran Anda.</small>
+                                </div>
+                                <a href="{{ route('order.payment', ['order_number' => $order->order_number]) }}" class="btn btn-primary btn-sm px-3 fw-bold">
+                                    <i class="fa fa-qrcode me-1"></i> Buka Halaman Pembayaran QRIS
+                                </a>
+                            </div>
                             <div class="bg-light p-4 rounded-3 border">
                                 <h6 class="fw-bold mb-3"><i class="fa fa-upload text-primary me-2"></i>Konfirmasi / Upload Bukti Pembayaran</h6>
                                 <form action="{{ route('order.payment.upload', $order->order_number) }}" method="POST" enctype="multipart/form-data">

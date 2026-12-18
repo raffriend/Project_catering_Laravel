@@ -105,6 +105,7 @@ class OrderController extends Controller
             'status_note' => 'nullable|string|max:500',
             'items' => 'required|array|min:1',
             'items.*.item_name' => 'required|string|max:255',
+            'items.*.variant' => 'nullable|string|max:120',
             'items.*.unit_price' => 'required|numeric|min:0',
             'items.*.quantity' => 'required|integer|min:1',
         ], [
@@ -129,6 +130,7 @@ class OrderController extends Controller
                     'catering_package_id' => $item['catering_package_id'] ?? null,
                     'menu_id' => $item['menu_id'] ?? null,
                     'item_name' => $item['item_name'],
+                    'variant' => !empty($item['variant']) ? trim((string) $item['variant']) : null,
                     'unit_price' => $price,
                     'quantity' => $qty,
                     'subtotal' => $lineSubtotal,

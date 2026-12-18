@@ -12,38 +12,52 @@ class CategorySeeder extends Seeder
     {
         $categories = [
             [
-                'name' => 'Lauk Pauk',
-                'description' => 'Aneka pilihan lauk lezat khas rumah makan',
-                'image' => 'img/menu-1.jpg',
+                'name' => 'Katering Prasmanan',
+                'slug' => 'katering-prasmanan',
+                'description' => 'Layanan katering prasmanan untuk acara besar, instansi, dan hajatan (minimal 100 porsi).',
+                'image' => 'img/placeholders/packages/prasmanan-dasar.svg',
+                'is_active' => true,
             ],
             [
-                'name' => 'Sarapan Pagi',
-                'description' => 'Menu sarapan pagi segar dan berenergi mulai jam 08.00',
-                'image' => 'img/menu-2.jpg',
+                'name' => 'Katering Nasi Kotak',
+                'slug' => 'katering-nasi-kotak',
+                'description' => 'Produk katering nasi kotak praktis tanpa batas minimal 100 porsi dengan beragam pilihan lauk.',
+                'image' => 'img/placeholders/menus/nasi-ayam.svg',
+                'is_active' => true,
             ],
             [
-                'name' => 'Makanan Basah',
-                'description' => 'Sayur berkuah, gulai, dan aneka masakan basah kaya rasa',
-                'image' => 'img/menu-3.jpg',
+                'name' => 'Menu Ayam',
+                'slug' => 'menu-ayam',
+                'description' => 'Aneka menu olahan ayam khas CV. Kedai Agung seperti Ayam Bakar, Rendang, Pop, dan Cincang Ayam.',
+                'image' => 'img/placeholders/menus/nasi-ayam-pop.svg',
+                'is_active' => true,
             ],
             [
-                'name' => 'Menu Katering',
-                'description' => 'Pilihan menu katering untuk acara dan langganan harian',
-                'image' => 'img/menu-4.jpg',
+                'name' => 'Menu Ikan',
+                'slug' => 'menu-ikan',
+                'description' => 'Aneka menu olahan ikan segar: Nila, Patin, Tongkol, Ikan Laut, Lele Goreng Cabe, dan Sarden.',
+                'image' => 'img/placeholders/menus/nasi-ikan-nila.svg',
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Menu Daging',
+                'slug' => 'menu-daging',
+                'description' => 'Aneka olahan daging sapi pilihan khas CV. Kedai Agung seperti Dendeng dan Rendang Daging.',
+                'image' => 'img/placeholders/menus/nasi-daging.svg',
+                'is_active' => true,
             ],
         ];
 
         foreach ($categories as $cat) {
             Category::updateOrCreate(
-                ['slug' => Str::slug($cat['name'])],
+                ['slug' => $cat['slug'] ?? Str::slug($cat['name'])],
                 [
                     'name' => $cat['name'],
                     'description' => $cat['description'],
                     'image' => $cat['image'],
-                    'is_active' => true,
+                    'is_active' => $cat['is_active'],
                 ]
             );
         }
     }
 }
-

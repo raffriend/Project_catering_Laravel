@@ -15,6 +15,7 @@ class OrderItem extends Model
         'menu_id',
         'catering_package_id',
         'item_name',
+        'variant',
         'unit_price',
         'quantity',
         'subtotal',
@@ -43,6 +44,13 @@ class OrderItem extends Model
     public function cateringPackage(): BelongsTo
     {
         return $this->belongsTo(CateringPackage::class);
+    }
+
+    public function getDisplayNameAttribute(): string
+    {
+        return $this->variant
+            ? "{$this->item_name} ({$this->variant})"
+            : $this->item_name;
     }
 
     public function getFormattedPriceAttribute(): string

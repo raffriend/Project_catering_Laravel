@@ -54,8 +54,11 @@
                             <tr>
                                 <td>
                                     <strong class="d-block">{{ $item->item_name }}</strong>
+                                    @if($item->variant)
+                                        <span class="badge bg-info text-dark mb-1">Variasi: {{ $item->variant }}</span>
+                                    @endif
                                     @if($item->notes)
-                                        <small class="text-muted">{{ $item->notes }}</small>
+                                        <small class="text-muted d-block">{{ $item->notes }}</small>
                                     @endif
                                 </td>
                                 <td class="text-center">{{ $item->formatted_price }}</td>
@@ -124,8 +127,8 @@
                                     <td>{!! $pay->status_badge !!}</td>
                                     <td><small class="text-muted">{{ $pay->verifier->name ?? 'Belum' }}</small></td>
                                     <td class="text-center">
-                                        @if($pay->proof_image)
-                                            <a href="{{ asset($pay->proof_image) }}" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2">
+                                        @if($pay->proof_url)
+                                            <a href="{{ $pay->proof_url }}" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2">
                                                 <i class="fa fa-image"></i>
                                             </a>
                                         @else

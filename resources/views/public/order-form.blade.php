@@ -40,7 +40,7 @@
                                 <input type="radio" class="btn-check" name="catering_service_type" id="service_household" value="household" {{ $activeService === 'household' ? 'checked' : '' }} autocomplete="off">
                                 <label class="btn btn-outline-light w-100 h-100 text-start p-3 rounded-3" for="service_household">
                                     <div class="fw-bold text-primary mb-1"><i class="fa fa-home me-1"></i> Rumah Tangga</div>
-                                    <small class="text-muted d-block">Langganan makan harian keluarga sesuai jumlah orang & periode.</small>
+                                    <small class="text-muted d-block">Langganan makan harian keluarga sesuai jumlah orang &amp; periode.</small>
                                 </label>
                             </div>
                             <div class="col-md-4">
@@ -54,7 +54,7 @@
                                 <input type="radio" class="btn-check" name="catering_service_type" id="service_event" value="event" {{ $activeService === 'event' ? 'checked' : '' }} autocomplete="off">
                                 <label class="btn btn-outline-light w-100 h-100 text-start p-3 rounded-3" for="service_event">
                                     <div class="fw-bold text-primary mb-1"><i class="fa fa-calendar-check me-1"></i> Acara</div>
-                                    <small class="text-muted d-block">Nasi kotak / hidangan untuk rapat, syukuran, seminar, & pesta.</small>
+                                    <small class="text-muted d-block">Nasi kotak / prasmanan untuk rapat, syukuran, seminar, &amp; pesta.</small>
                                 </label>
                             </div>
                             @error('catering_service_type')
@@ -64,7 +64,7 @@
 
                         <hr class="border-secondary my-4">
 
-                        <h4 class="text-white mb-4"><i class="fa fa-user-edit text-primary me-2"></i>2. Data Pemesan & Kebutuhan</h4>
+                        <h4 class="text-white mb-4"><i class="fa fa-user-edit text-primary me-2"></i>2. Data Pemesan &amp; Kebutuhan</h4>
                         <div class="row g-3 mb-4">
                             <!-- Field Khusus Instansi -->
                             <div class="col-md-6 service-field service-institution" style="display: none;">
@@ -175,7 +175,7 @@
 
                             <div class="col-12" id="pickup_info_box" style="display: none;">
                                 <div class="alert alert-info border-0 mb-0 small">
-                                    <i class="fa fa-store me-1"></i> <strong>Pengambilan Mandiri:</strong> Pesanan dapat diambil langsung di <strong>CV. Kedai Agung (Jl. Raya Kedai Agung No. 45)</strong> sesuai tanggal & jam yang dipilih.
+                                    <i class="fa fa-store me-1"></i> <strong>Pengambilan Mandiri:</strong> Pesanan dapat diambil langsung di <strong>CV. Kedai Agung (Jl. Raya Kedai Agung No. 45)</strong> sesuai tanggal &amp; jam yang dipilih.
                                 </div>
                             </div>
 
@@ -212,40 +212,43 @@
 
                         <hr class="border-secondary my-4">
 
-                        <h4 class="text-white mb-4"><i class="fa fa-utensils text-primary me-2"></i>3. Pilihan Menu & Paket Katering</h4>
+                        <h4 class="text-white mb-4"><i class="fa fa-utensils text-primary me-2"></i>3. Pilihan Menu &amp; Paket Katering</h4>
 
-                        <!-- Mode Pemilihan: Paket Katering vs Menu Custom -->
+                        <!-- Mode Pemilihan: Katering Prasmanan vs Katering Nasi Kotak -->
                         @php
-                            $activeOrderType = old('order_type', 'catering_paket');
+                            $activeOrderType = old('order_type', $selectedOrderType ?? 'catering_paket');
                         @endphp
                         <div class="mb-4">
                             <div class="btn-group w-100" role="group">
                                 <input type="radio" class="btn-check" name="order_type" id="type_paket" value="catering_paket" {{ $activeOrderType === 'catering_paket' ? 'checked' : '' }} autocomplete="off">
                                 <label class="btn btn-outline-primary py-3 fw-bold" for="type_paket">
-                                    <i class="fa fa-box-open me-2"></i> Paket Katering Komplit
+                                    <i class="fa fa-concierge-bell me-2"></i> Katering Prasmanan (Min. 100 Porsi)
                                 </label>
 
                                 <input type="radio" class="btn-check" name="order_type" id="type_custom" value="catering_custom" {{ $activeOrderType === 'catering_custom' ? 'checked' : '' }} autocomplete="off">
                                 <label class="btn btn-outline-primary py-3 fw-bold" for="type_custom">
-                                    <i class="fa fa-list-ul me-2"></i> Pilih Aneka Menu Sendiri
+                                    <i class="fa fa-box me-2"></i> Katering Nasi Kotak &amp; Menu
                                 </label>
                             </div>
                         </div>
 
-                        <!-- SECTION: PAKET KATERING -->
-                        <div id="section_paket">
+                        <!-- SECTION: PAKET KATERING PRASMANAN -->
+                        <div id="section_paket" style="{{ $activeOrderType === 'catering_paket' ? '' : 'display: none;' }}">
+                            <div class="alert alert-warning border-0 small mb-3">
+                                <i class="fa fa-info-circle me-1"></i> <strong>Ketentuan Prasmanan:</strong> Minimal pemesanan katering prasmanan adalah <strong>100 porsi</strong>. Total harga = jumlah porsi × harga per porsi.
+                            </div>
                             <div class="row g-3">
                                 <div class="col-md-7">
                                     <div class="form-floating">
                                         <select class="form-select @error('package_id') is-invalid @enderror" id="package_id" name="package_id">
-                                            <option value="" data-price="0" data-min="1">-- Pilih Paket Katering --</option>
+                                            <option value="" data-price="0" data-min="100">-- Pilih Paket Katering Prasmanan --</option>
                                             @foreach($packages as $pkg)
                                                 <option value="{{ $pkg->id }}" data-price="{{ $pkg->price_per_package }}" data-min="{{ $pkg->min_order }}" {{ (old('package_id') == $pkg->id || $selectedPackageId == $pkg->id) ? 'selected' : '' }}>
-                                                    {{ $pkg->name }} - Rp {{ number_format($pkg->price_per_package, 0, ',', '.') }} /porsi (Min {{ $pkg->min_order }})
+                                                    {{ $pkg->name }} - Rp {{ number_format($pkg->price_per_package, 0, ',', '.') }}/porsi (Min {{ $pkg->min_order }} porsi)
                                                 </option>
                                             @endforeach
                                         </select>
-                                        <label for="package_id">Paket Katering Pilihan</label>
+                                        <label for="package_id">Paket Prasmanan Pilihan</label>
                                         @error('package_id')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -254,8 +257,8 @@
 
                                 <div class="col-md-5">
                                     <div class="form-floating">
-                                        <input type="number" class="form-control @error('package_quantity') is-invalid @enderror" id="package_quantity" name="package_quantity" value="{{ old('package_quantity', 20) }}" min="1" placeholder="Porsi">
-                                        <label for="package_quantity">Jumlah Porsi (Box)</label>
+                                        <input type="number" class="form-control @error('package_quantity') is-invalid @enderror" id="package_quantity" name="package_quantity" value="{{ old('package_quantity', 100) }}" min="100" placeholder="Porsi">
+                                        <label for="package_quantity">Jumlah Porsi (<span id="packageMinLabel">Min. 100</span>)</label>
                                         @error('package_quantity')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -264,21 +267,50 @@
                             </div>
                         </div>
 
-                        <!-- SECTION: CUSTOM MENU -->
-                        <div id="section_custom" style="display: none;">
-                            <p class="text-white small mb-3">Tentukan jumlah porsi untuk setiap menu yang ingin Anda pesan:</p>
-                            <div class="bg-dark border border-secondary p-3 rounded" style="max-height: 300px; overflow-y: auto;">
+                        <!-- SECTION: NASI KOTAK & CUSTOM MENU (TANPA MINIMAL 100 PORSI) -->
+                        <div id="section_custom" style="{{ $activeOrderType === 'catering_custom' ? '' : 'display: none;' }}">
+                            <div class="alert alert-info border-0 small mb-3">
+                                <i class="fa fa-check-circle me-1"></i> <strong>Katering Nasi Kotak:</strong> Tidak ada minimal 100 porsi. Silakan tentukan jumlah porsi dan pilih variasi lauk jika tersedia.
+                            </div>
+                            <div class="bg-dark border border-secondary p-3 rounded" style="max-height: 430px; overflow-y: auto;">
                                 @foreach($menus as $menu)
-                                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-secondary">
-                                        <div class="text-white">
-                                            <strong class="d-block">{{ $menu->name }}</strong>
-                                            <small class="text-primary">{{ $menu->formatted_price }}</small>
-                                        </div>
-                                        <div style="width: 120px;">
-                                            <input type="hidden" name="menu_ids[]" value="{{ $menu->id }}">
-                                            <div class="input-group input-group-sm">
-                                                <input type="number" name="menu_quantities[{{ $menu->id }}]" class="form-control custom-menu-qty" data-price="{{ $menu->price }}" min="0" value="0" placeholder="0">
-                                                <span class="input-group-text">pax</span>
+                                    @php
+                                        $defaultQty = old("menu_quantities.{$menu->id}", ($selectedMenuId == $menu->id ? 1 : 0));
+                                        $oldVariant = old("menu_variants.{$menu->id}");
+                                    @endphp
+                                    <div class="py-3 border-bottom border-secondary">
+                                        <div class="row g-2 align-items-center">
+                                            <div class="col-md-5 d-flex align-items-center gap-2 text-white">
+                                                <img src="{{ asset($menu->image ?? 'img/placeholders/menus/nasi-ayam.svg') }}" alt="{{ $menu->name }}" class="rounded flex-shrink-0" style="width: 48px; height: 48px; object-fit: cover;">
+                                                <div>
+                                                    <strong class="d-block">{{ $menu->name }}</strong>
+                                                    <small class="text-primary fw-bold">{{ $menu->formatted_price }}</small>
+                                                    @if($menu->category)
+                                                        <span class="badge bg-secondary ms-1" style="font-size: 0.65rem;">{{ $menu->category->name }}</span>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                @if($menu->hasVariants())
+                                                    <select name="menu_variants[{{ $menu->id }}]" class="form-select form-select-sm menu-variant-select @error("menu_variants.{$menu->id}") is-invalid @enderror" data-menu-id="{{ $menu->id }}">
+                                                        <option value="">-- Pilih Variasi Lauk --</option>
+                                                        @foreach($menu->variant_list as $variant)
+                                                            <option value="{{ $variant }}" {{ $oldVariant === $variant ? 'selected' : '' }}>{{ $variant }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                    @error("menu_variants.{$menu->id}")
+                                                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                                                    @enderror
+                                                @else
+                                                    <small class="text-muted fst-italic">Sesuai standar menu</small>
+                                                @endif
+                                            </div>
+                                            <div class="col-md-3">
+                                                <input type="hidden" name="menu_ids[]" value="{{ $menu->id }}">
+                                                <div class="input-group input-group-sm">
+                                                    <input type="number" name="menu_quantities[{{ $menu->id }}]" class="form-control custom-menu-qty" data-menu-id="{{ $menu->id }}" data-price="{{ $menu->price }}" min="0" value="{{ $defaultQty }}" placeholder="0">
+                                                    <span class="input-group-text">box</span>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -295,7 +327,7 @@
 
                         <div class="mt-4">
                             <button class="btn btn-primary w-100 py-3 fs-5 fw-bold" type="submit" id="submitOrderBtn">
-                                <i class="fa fa-check-circle me-2"></i> Konfirmasi & Kirim Pesanan Katering
+                                <i class="fa fa-check-circle me-2"></i> Konfirmasi Pesanan &amp; Lanjut ke Pembayaran
                             </button>
                         </div>
                     </form>
@@ -311,7 +343,7 @@
 
                     <div class="d-flex justify-content-between mb-2">
                         <span class="text-muted">Total Porsi:</span>
-                        <strong id="displayTotalQty">0 Box</strong>
+                        <strong id="displayTotalQty">0 Porsi</strong>
                     </div>
 
                     <div class="d-flex justify-content-between mb-2">
@@ -338,8 +370,8 @@
                     </div>
 
                     <div class="alert alert-light border p-3 small mb-0">
-                        <h6 class="fw-bold mb-1"><i class="fa fa-info-circle text-primary me-1"></i> Ketentuan Promo:</h6>
-                        <p class="mb-0 text-muted">Pemesanan katering minimal <strong>50 box</strong> otomatis mendapatkan bonus <strong>1 loyang bolu spesial</strong> gratis.</p>
+                        <h6 class="fw-bold mb-1"><i class="fa fa-qrcode text-primary me-1"></i> Pembayaran QRIS Otomatis:</h6>
+                        <p class="mb-0 text-muted">Setelah menekan tombol <strong>Konfirmasi Pesanan</strong>, Anda akan langsung diarahkan ke halaman pembayaran QRIS CV. Kedai Agung.</p>
                     </div>
                 </div>
             </div>
@@ -351,12 +383,39 @@
 @push('scripts')
 <script>
     $(document).ready(function() {
+        function syncPackageMinOrder() {
+            let selectedOption = $('#package_id option:selected');
+            let minOrder = parseInt(selectedOption.data('min')) || 100;
+            let qtyInput = $('#package_quantity');
+            qtyInput.attr('min', minOrder);
+            $('#packageMinLabel').text('Min. ' + minOrder);
+            if ($('input[name="order_type"]:checked').val() === 'catering_paket') {
+                let currentVal = parseInt(qtyInput.val()) || 0;
+                if (currentVal < minOrder) {
+                    qtyInput.val(minOrder);
+                }
+            }
+        }
+
+        function syncVariantRequired() {
+            let isCustom = $('input[name="order_type"]:checked').val() === 'catering_custom';
+            $('.custom-menu-qty').each(function() {
+                let menuId = $(this).data('menu-id');
+                let qty = parseInt($(this).val()) || 0;
+                let select = $('.menu-variant-select[data-menu-id="' + menuId + '"]');
+                if (select.length) {
+                    select.prop('required', isCustom && qty > 0);
+                }
+            });
+        }
+
         function calculateTotal() {
             let orderType = $('input[name="order_type"]:checked').val();
             let totalQty = 0;
             let subtotal = 0;
 
             if (orderType === 'catering_paket') {
+                syncPackageMinOrder();
                 let selectedOption = $('#package_id option:selected');
                 let price = parseFloat(selectedOption.data('price')) || 0;
                 let qty = parseInt($('#package_quantity').val()) || 0;
@@ -373,14 +432,15 @@
                 });
             }
 
-            $('#displayTotalQty').text(totalQty + ' Box');
+            syncVariantRequired();
+
+            $('#displayTotalQty').text(totalQty + ' Porsi');
             $('#displaySubtotal').text('Rp ' + subtotal.toLocaleString('id-ID'));
             $('#displayFinalTotal').text('Rp ' + subtotal.toLocaleString('id-ID'));
 
-            // Check auto bonus if totalQty >= 50
             if (totalQty >= 50) {
                 $('#bonusAlertBox').slideDown();
-                $('#bonusAlertText').text('Gratis 1 Loyang Bolu Panggang Spesial (Pesan ' + totalQty + ' Box)!');
+                $('#bonusAlertText').text('Gratis 1 Loyang Bolu Panggang Spesial (Pesan ' + totalQty + ' Porsi)!');
             } else {
                 $('#bonusAlertBox').slideUp();
             }
@@ -416,30 +476,34 @@
             }
         }
 
+        function toggleOrderTypeSections() {
+            let val = $('input[name="order_type"]:checked').val();
+            if (val === 'catering_paket') {
+                $('#section_paket').show();
+                $('#section_custom').hide();
+                $('#package_quantity').prop('required', true);
+            } else {
+                $('#section_paket').hide();
+                $('#section_custom').show();
+                $('#package_quantity').prop('required', false);
+            }
+            calculateTotal();
+        }
+
         $('input[name="metode_penyerahan"]').change(toggleDeliveryMethod);
         toggleDeliveryMethod();
 
         $('input[name="catering_service_type"]').change(toggleServiceFields);
         toggleServiceFields();
 
-        $('input[name="order_type"]').change(function() {
-            if ($(this).val() === 'catering_paket') {
-                $('#section_paket').slideDown();
-                $('#section_custom').slideUp();
-            } else {
-                $('#section_paket').slideUp();
-                $('#section_custom').slideDown();
-            }
-            calculateTotal();
-        });
+        $('input[name="order_type"]').change(toggleOrderTypeSections);
+        toggleOrderTypeSections();
 
         $('#package_id, #package_quantity').on('input change', calculateTotal);
         $('.custom-menu-qty').on('input change', calculateTotal);
 
-        // Run once on load
         calculateTotal();
 
-        // Prevent accidental double submission
         $('#cateringOrderForm').on('submit', function() {
             const btn = $('#submitOrderBtn');
             if (btn.data('submitted')) {
@@ -451,4 +515,3 @@
     });
 </script>
 @endpush
-

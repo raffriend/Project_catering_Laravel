@@ -59,6 +59,11 @@
                         <small class="text-success d-none mt-1 fw-bold" id="copyFeedback"><i class="fa fa-check me-1"></i>Nomor pesanan disalin!</small>
                     </div>
                     <div class="d-flex justify-content-center flex-wrap gap-2">
+                        @if($order->payment_status !== 'lunas')
+                            <a href="{{ route('order.payment', ['order_number' => $order->order_number]) }}" class="btn btn-success px-4">
+                                <i class="fa fa-qrcode me-1"></i> Bayar via QRIS
+                            </a>
+                        @endif
                         @php
                             $detailUrl = Auth::user()->isManager()
                                 ? route('admin.orders.show', $order->id)
@@ -116,8 +121,11 @@
                                     <tr>
                                         <td>
                                             <strong class="d-block">{{ $item->item_name }}</strong>
+                                            @if($item->variant)
+                                                <span class="badge bg-info text-dark">Variasi: {{ $item->variant }}</span>
+                                            @endif
                                             @if($item->notes)
-                                                <small class="text-muted">{{ $item->notes }}</small>
+                                                <small class="text-muted d-block">{{ $item->notes }}</small>
                                             @endif
                                         </td>
                                         <td class="text-center">{{ $item->formatted_price }}</td>
@@ -193,9 +201,9 @@
                     </div>
 
                     <div class="text-center">
-                        <p class="text-muted small mb-2">Setelah transfer atau pembayaran DP, unggah foto bukti transfer Anda pada halaman pelacakan pesanan.</p>
-                        <a href="{{ route('order.tracking', ['order_number' => $order->order_number]) }}" class="btn btn-primary py-2 px-4">
-                            <i class="fa fa-upload me-1"></i> Unggah Bukti Pembayaran Sekarang
+                        <p class="text-muted small mb-2">Gunakan halaman pembayaran QRIS resmi CV. Kedai Agung untuk memindai QRIS dan mengunggah bukti pembayaran Anda.</p>
+                        <a href="{{ route('order.payment', ['order_number' => $order->order_number]) }}" class="btn btn-primary py-2 px-4">
+                            <i class="fa fa-qrcode me-1"></i> Buka Halaman Pembayaran QRIS
                         </a>
                     </div>
                 </div>

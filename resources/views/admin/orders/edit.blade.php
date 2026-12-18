@@ -102,6 +102,7 @@ Ubah / Koreksi Pesanan <span class="text-primary">{{ $order->order_number }}</sp
                             <tr id="row_{{ $idx }}">
                                 <td>
                                     <input type="text" name="items[{{ $idx }}][item_name]" class="form-control form-control-sm fw-bold" value="{{ $item->item_name }}" required>
+                                    <input type="text" name="items[{{ $idx }}][variant]" class="form-control form-control-sm mt-1" value="{{ $item->variant }}" placeholder="Variasi lauk (opsional)">
                                     <input type="hidden" name="items[{{ $idx }}][menu_id]" value="{{ $item->menu_id }}">
                                     <input type="hidden" name="items[{{ $idx }}][catering_package_id]" value="{{ $item->catering_package_id }}">
                                 </td>

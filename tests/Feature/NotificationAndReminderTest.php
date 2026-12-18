@@ -145,13 +145,14 @@ class NotificationAndReminderTest extends TestCase
         $this->assertNotNull($custVerifyNotif);
         $this->assertSame($order->order_number, $custVerifyNotif->data['order_number']);
 
-        // 3. Status transition -> Customer notified at each step
+        // 3. Payment verification confirmed order -> Cook transitions diproses -> siap
+        $this->assertSame(Order::STATUS_DIKONFIRMASI, $order->fresh()->status);
         $transitionService = app(OrderStatusTransitionService::class);
-        $transitionService->transition($order, Order::STATUS_DIKONFIRMASI, $owner);
-        $transitionService->transition($order, Order::STATUS_DIPROSES, $cook);
+        $transitionService->transition($order->fresh(), Order::STATUS_DIPROSES, $cook);
+        $transitionService->transition($order->fresh(), Order::STATUS_SIAP, $cook);
 
         $statusNotifs = $customer->notifications()->where('data->category', 'order_status_changed')->get();
-        $this->assertCount(2, $statusNotifs);
+        $this->assertCount(3, $statusNotifs);
         foreach ($statusNotifs as $n) {
             $this->assertSame($order->order_number, $n->data['order_number']);
             $this->assertSame(route('order.tracking', ['order_number' => $order->order_number]), $n->data['url']);

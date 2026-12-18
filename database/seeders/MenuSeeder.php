@@ -11,136 +11,195 @@ class MenuSeeder extends Seeder
 {
     public function run(): void
     {
-        $lauk = Category::where('slug', 'lauk-pauk')->first();
-        $sarapan = Category::where('slug', 'sarapan-pagi')->first();
-        $basah = Category::where('slug', 'makanan-basah')->first();
-        $katering = Category::where('slug', 'menu-katering')->first();
+        $nasiKotakCat = Category::where('slug', 'katering-nasi-kotak')->first();
+        $ayamCat = Category::where('slug', 'menu-ayam')->first() ?? $nasiKotakCat;
+        $ikanCat = Category::where('slug', 'menu-ikan')->first() ?? $nasiKotakCat;
+        $dagingCat = Category::where('slug', 'menu-daging')->first() ?? $nasiKotakCat;
 
         $menus = [
-            // Lauk
             [
-                'category_id' => $lauk->id,
-                'name' => 'Ayam Geprek Sambal Bawang',
-                'description' => 'Ayam goreng krispi dengan baluran sambal bawang pedas khas Kedai Agung',
-                'price' => 18000,
-                'image' => 'img/menu-1.jpg',
-                'is_daily' => true,
-                'is_popular' => true,
-                'is_available' => true,
-            ],
-            [
-                'category_id' => $lauk->id,
-                'name' => 'Cincang Ayam Spesial',
-                'description' => 'Cincang daging ayam gurih bumbu rempah tradisional padang',
-                'price' => 20000,
-                'image' => 'img/menu-2.jpg',
-                'is_daily' => true,
-                'is_popular' => true,
-                'is_available' => true,
-            ],
-            [
-                'category_id' => $lauk->id,
-                'name' => 'Sarden Balado',
-                'description' => 'Ikan sarden segar dipadukan dengan bumbu balado merah mantap',
-                'price' => 15000,
-                'image' => 'img/menu-3.jpg',
-                'is_daily' => false,
-                'is_popular' => false,
-                'is_available' => true,
-            ],
-            [
-                'category_id' => $lauk->id,
-                'name' => 'Rendang Daging Sapi',
-                'description' => 'Daging sapi pilihan dimasak empuk dengan santan dan rempah kelapa sangrai',
-                'price' => 25000,
-                'image' => 'img/menu-4.jpg',
-                'is_daily' => true,
-                'is_popular' => true,
-                'is_available' => true,
-            ],
-
-            // Sarapan Pagi
-            [
-                'category_id' => $sarapan->id,
-                'name' => 'Lontong Sayur Gulai Pakis',
-                'description' => 'Lontong lembut berkuah santan gulai pakis gurih dengan telur balado',
+                'category_id' => $ayamCat->id,
+                'name' => 'Nasi Ayam',
+                'slug' => 'nasi-ayam',
+                'description' => 'Nasi kotak dengan pilihan olahan ayam autentik khas CV. Kedai Agung.',
+                'variants' => [
+                    'Ayam bakar',
+                    'Ayam rendang',
+                    'Ayam cabe ijo',
+                    'Ayam bumbu',
+                    'Ayam gulai',
+                    'Ayam cabe merah',
+                    'Ayam kecap',
+                ],
                 'price' => 14000,
-                'image' => 'img/menu-5.jpg',
+                'image' => 'img/placeholders/menus/nasi-ayam.svg',
                 'is_daily' => true,
                 'is_popular' => true,
                 'is_available' => true,
+                'is_nasi_kotak' => true,
             ],
             [
-                'category_id' => $sarapan->id,
-                'name' => 'Nasi Gurih Komplit Telur Balado',
-                'description' => 'Nasi uduk gurih wangi dengan sambal teri kacang, orek tempe, dan telur balado',
+                'category_id' => $ayamCat->id,
+                'name' => 'Nasi Ayam Pop',
+                'slug' => 'nasi-ayam-pop',
+                'description' => 'Nasi kotak dengan lauk Ayam Pop lembut khas rumah makan CV. Kedai Agung.',
+                'variants' => null,
+                'price' => 16000,
+                'image' => 'img/placeholders/menus/nasi-ayam-pop.svg',
+                'is_daily' => true,
+                'is_popular' => true,
+                'is_available' => true,
+                'is_nasi_kotak' => true,
+            ],
+            [
+                'category_id' => $ikanCat->id,
+                'name' => 'Nasi Ikan Nila',
+                'slug' => 'nasi-ikan-nila',
+                'description' => 'Nasi kotak ikan nila segar dengan pilihan bumbu bakar atau cabe merah.',
+                'variants' => [
+                    'Ikan nila bakar',
+                    'Ikan nila cabe merah',
+                ],
+                'price' => 17000,
+                'image' => 'img/placeholders/menus/nasi-ikan-nila.svg',
+                'is_daily' => true,
+                'is_popular' => true,
+                'is_available' => true,
+                'is_nasi_kotak' => true,
+            ],
+            [
+                'category_id' => $ikanCat->id,
+                'name' => 'Nasi Patin',
+                'slug' => 'nasi-patin',
+                'description' => 'Nasi kotak ikan patin pilihan dengan variasi olahan bakar, asam pedas, atau cabe merah.',
+                'variants' => [
+                    'Patin bakar',
+                    'Patin asam pedas',
+                    'Patin cabe merah',
+                ],
                 'price' => 15000,
-                'image' => 'img/menu-6.jpg',
+                'image' => 'img/placeholders/menus/nasi-patin.svg',
                 'is_daily' => true,
                 'is_popular' => false,
                 'is_available' => true,
-            ],
-
-            // Makanan Basah
-            [
-                'category_id' => $basah->id,
-                'name' => 'Sop Daging Iga Sapi',
-                'description' => 'Kuah kaldu bening gurih segar dengan iga empuk, wortel, dan kentang',
-                'price' => 28000,
-                'image' => 'img/menu-7.jpg',
-                'is_daily' => true,
-                'is_popular' => true,
-                'is_available' => true,
+                'is_nasi_kotak' => true,
             ],
             [
-                'category_id' => $basah->id,
-                'name' => 'Gulai Daun Singkong Teri',
-                'description' => 'Daun singkong muda dimasak santan kuning bumbu gulai dan taburan teri',
-                'price' => 10000,
-                'image' => 'img/menu-8.jpg',
+                'category_id' => $ikanCat->id,
+                'name' => 'Nasi Ikan Tongkol',
+                'slug' => 'nasi-ikan-tongkol',
+                'description' => 'Nasi kotak ikan tongkol gurih dengan pilihan tongkol cabe merah atau gulai kuning rawit.',
+                'variants' => [
+                    'Tongkol cabe merah',
+                    'Tongkol gulai kuning rawit',
+                ],
+                'price' => 15000,
+                'image' => 'img/placeholders/menus/nasi-ikan-tongkol.svg',
                 'is_daily' => true,
                 'is_popular' => false,
                 'is_available' => true,
-            ],
-
-            // Menu Katering
-            [
-                'category_id' => $katering->id,
-                'name' => 'Paket Nasi Kotak Ayam Bakar',
-                'description' => 'Nasi putih, ayam bakar madu, tahu tempe bacem, lalapan, sambal terasi, kerupuk',
-                'price' => 25000,
-                'image' => 'img/menu-1.jpg',
-                'is_daily' => false,
-                'is_popular' => true,
-                'is_available' => true,
+                'is_nasi_kotak' => true,
             ],
             [
-                'category_id' => $katering->id,
-                'name' => 'Paket Nasi Kotak Rendang Komplit',
-                'description' => 'Nasi putih, rendang sapi empuk, perkedel kentang, sayur gulai singkong, sambal ijo',
-                'price' => 32000,
-                'image' => 'img/menu-2.jpg',
-                'is_daily' => false,
+                'category_id' => $ikanCat->id,
+                'name' => 'Nasi Ikan Laut',
+                'slug' => 'nasi-ikan-laut',
+                'description' => 'Nasi kotak ikan laut segar dengan pilihan goreng cabe merah, bakar, atau gulai kuning rawit.',
+                'variants' => [
+                    'Ikan laut goreng cabe merah',
+                    'Ikan laut bakar',
+                    'Ikan laut gulai kuning rawit',
+                ],
+                'price' => 15000,
+                'image' => 'img/placeholders/menus/nasi-ikan-laut.svg',
+                'is_daily' => true,
+                'is_popular' => false,
+                'is_available' => true,
+                'is_nasi_kotak' => true,
+            ],
+            [
+                'category_id' => $ikanCat->id,
+                'name' => 'Nasi Lele Goreng Cabe',
+                'slug' => 'nasi-lele-goreng-cabe',
+                'description' => 'Nasi kotak lele goreng renyah dengan sambal cabe khas Kedai Agung.',
+                'variants' => [
+                    'Lele goreng cabe',
+                ],
+                'price' => 15000,
+                'image' => 'img/placeholders/menus/nasi-lele-goreng-cabe.svg',
+                'is_daily' => true,
+                'is_popular' => false,
+                'is_available' => true,
+                'is_nasi_kotak' => true,
+            ],
+            [
+                'category_id' => $ayamCat->id,
+                'name' => 'Nasi Cincang Ayam',
+                'slug' => 'nasi-cincang-ayam',
+                'description' => 'Nasi kotak cincang ayam berkuah rempah gurih khas CV. Kedai Agung.',
+                'variants' => null,
+                'price' => 16000,
+                'image' => 'img/placeholders/menus/nasi-cincang-ayam.svg',
+                'is_daily' => true,
                 'is_popular' => true,
                 'is_available' => true,
+                'is_nasi_kotak' => true,
+            ],
+            [
+                'category_id' => $ikanCat->id,
+                'name' => 'Nasi Sarden',
+                'slug' => 'nasi-sarden',
+                'description' => 'Nasi kotak lauk ikan sarden bumbu balado gurih nikmat.',
+                'variants' => null,
+                'price' => 16000,
+                'image' => 'img/placeholders/menus/nasi-sarden.svg',
+                'is_daily' => false,
+                'is_popular' => false,
+                'is_available' => true,
+                'is_nasi_kotak' => true,
+            ],
+            [
+                'category_id' => $dagingCat->id,
+                'name' => 'Nasi Daging',
+                'slug' => 'nasi-daging',
+                'description' => 'Nasi kotak olahan daging sapi pilihan dengan variasi dendeng atau rendang daging.',
+                'variants' => [
+                    'Dendeng',
+                    'Rendang daging',
+                ],
+                'price' => 17000,
+                'image' => 'img/placeholders/menus/nasi-daging.svg',
+                'is_daily' => true,
+                'is_popular' => true,
+                'is_available' => true,
+                'is_nasi_kotak' => true,
             ],
         ];
 
         foreach ($menus as $m) {
+            $slug = $m['slug'] ?? Str::slug($m['name']);
+            $existing = Menu::where('slug', $slug)->first();
+
+            // Preserve Owner-uploaded authentic image if already changed from placeholder
+            $image = ($existing && $existing->image && str_starts_with($existing->image, 'uploads/'))
+                ? $existing->image
+                : $m['image'];
+
             Menu::updateOrCreate(
-                ['slug' => Str::slug($m['name'])],
+                ['slug' => $slug],
                 [
                     'category_id' => $m['category_id'],
                     'name' => $m['name'],
                     'description' => $m['description'],
+                    'variants' => $m['variants'],
                     'price' => $m['price'],
-                    'image' => $m['image'],
+                    'image' => $image,
                     'is_daily' => $m['is_daily'],
                     'is_popular' => $m['is_popular'],
                     'is_available' => $m['is_available'],
+                    'is_nasi_kotak' => $m['is_nasi_kotak'],
                 ]
             );
         }
     }
 }
-

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\QrisSetting;
 use App\Models\Testimonial;
 use App\Services\ActivityLogService;
 use App\Services\NotificationService;
@@ -14,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class DashboardController extends Controller
@@ -167,44 +169,69 @@ class DashboardController extends Controller
         }
 
         $validated = $request->validate([
-            'amount' => 'required|numeric|min:1',
+            'amount' => 'nullable|numeric|min:1',
             'payment_method' => 'required|in:transfer,qris,cash',
             'payment_type' => 'required|in:pelunasan,dp,full',
             'proof_image' => 'required|image|mimes:jpeg,png,jpg,webp|max:3072',
             'notes' => 'nullable|string|max:500',
         ], [
-            'amount.required' => 'Nominal pembayaran wajib diisi.',
             'proof_image.required' => 'Unggah foto struk / bukti transfer pembayaran.',
             'proof_image.image' => 'File harus berupa gambar.',
         ]);
 
-        $imagePath = null;
-        if ($request->hasFile('proof_image')) {
-            $uploadDir = public_path('uploads/payments');
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
+        $remaining = $order->remainingPayment();
+        if ($validated['payment_type'] === 'dp') {
+            $minDp = ceil($remaining * 0.5);
+            $submittedAmount = (float) ($validated['amount'] ?? 0);
+            if ($submittedAmount < $minDp || $submittedAmount > $remaining) {
+                return back()->withInput()->with('error', 'Nominal DP harus antara Rp ' . number_format($minDp, 0, ',', '.') . ' hingga Rp ' . number_format($remaining, 0, ',', '.') . '.');
             }
-            $fileName = 'PAY_' . time() . '_' . Str::random(6) . '.' . $request->file('proof_image')->getClientOriginalExtension();
-            $request->file('proof_image')->move($uploadDir, $fileName);
-            $imagePath = 'uploads/payments/' . $fileName;
+            $enforcedAmount = $submittedAmount;
+        } else {
+            $enforcedAmount = $remaining;
         }
 
-        DB::transaction(function () use ($order, $validated, $imagePath) {
+        $storedPath = Storage::disk('public')->putFile('payments', $request->file('proof_image'));
+
+        DB::transaction(function () use ($order, $validated, $storedPath, $enforcedAmount) {
             $freshOrder = Order::whereKey($order->getKey())->lockForUpdate()->firstOrFail();
+            $activeQris = $validated['payment_method'] === 'qris' ? QrisSetting::active() : null;
 
-            $paymentNumber = 'PAY-' . date('Ymd') . '-' . strtoupper(Str::random(5));
+            $existingPending = Payment::where('order_id', $freshOrder->id)
+                ->whereIn('status', [Payment::STATUS_WAITING_PAYMENT, Payment::STATUS_REJECTED])
+                ->latest('id')
+                ->lockForUpdate()
+                ->first();
 
-            $payment = Payment::create([
-                'order_id' => $freshOrder->id,
-                'payment_number' => $paymentNumber,
-                'amount' => $validated['amount'],
-                'payment_method' => $validated['payment_method'],
-                'payment_type' => $validated['payment_type'],
-                'proof_image' => $imagePath,
-                'status' => 'menunggu_konfirmasi',
-                'payment_date' => Carbon::now(),
-                'notes' => $validated['notes'] ?? null,
-            ]);
+            if ($existingPending) {
+                $existingPending->update([
+                    'amount' => $enforcedAmount,
+                    'payment_method' => $validated['payment_method'],
+                    'qris_setting_id' => $activeQris?->id ?? $existingPending->qris_setting_id,
+                    'qris_image_snapshot' => $activeQris?->image_path ?? $existingPending->qris_image_snapshot,
+                    'payment_type' => $validated['payment_type'],
+                    'proof_image' => $storedPath,
+                    'status' => Payment::STATUS_WAITING_VERIFICATION,
+                    'payment_date' => Carbon::now('Asia/Jakarta'),
+                    'notes' => $validated['notes'] ?? $existingPending->notes,
+                    'rejection_reason' => null,
+                ]);
+                $payment = $existingPending;
+            } else {
+                $payment = Payment::create([
+                    'order_id' => $freshOrder->id,
+                    'payment_number' => 'PAY-' . date('Ymd') . '-' . strtoupper(Str::random(5)),
+                    'amount' => $enforcedAmount,
+                    'payment_method' => $validated['payment_method'],
+                    'qris_setting_id' => $activeQris?->id,
+                    'qris_image_snapshot' => $activeQris?->image_path,
+                    'payment_type' => $validated['payment_type'],
+                    'proof_image' => $storedPath,
+                    'status' => Payment::STATUS_WAITING_VERIFICATION,
+                    'payment_date' => Carbon::now('Asia/Jakarta'),
+                    'notes' => $validated['notes'] ?? null,
+                ]);
+            }
 
             DB::afterCommit(function () use ($freshOrder, $payment) {
                 app(NotificationService::class)->notifyPaymentSubmitted($freshOrder, $payment);

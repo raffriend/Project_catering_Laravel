@@ -101,7 +101,7 @@ class CustomerOrderExperienceTest extends TestCase
         ]);
 
         $pickupOrder = Order::firstOrFail();
-        $response->assertRedirect(route('order.summary', $pickupOrder->order_number));
+        $response->assertRedirect(route('order.payment', $pickupOrder->order_number));
         $this->assertSame(Order::DELIVERY_AMBIL, $pickupOrder->metode_penyerahan);
         $this->assertNull($pickupOrder->delivery_address);
         $this->assertSame(Order::STATUS_MENUNGGU_KONFIRMASI, $pickupOrder->status);

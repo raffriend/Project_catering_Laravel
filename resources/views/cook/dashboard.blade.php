@@ -53,7 +53,12 @@
                         <td>
                             <ul class="mb-0 ps-3 small">
                                 @foreach($order->items as $item)
-                                    <li><strong>{{ $item->quantity }}x</strong> {{ $item->item_name }}</li>
+                                    <li>
+                                        <strong>{{ $item->quantity }}x</strong> {{ $item->item_name }}
+                                        @if($item->variant)
+                                            <span class="badge bg-info text-dark">{{ $item->variant }}</span>
+                                        @endif
+                                    </li>
                                 @endforeach
                             </ul>
                         </td>

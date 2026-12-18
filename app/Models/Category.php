@@ -29,5 +29,10 @@ class Category extends Model
     {
         return $this->hasMany(Menu::class);
     }
+
+    public function packages(): HasMany
+    {
+        return $this->hasMany(CateringPackage::class);
+    }
 }
 

@@ -7,8 +7,8 @@
 <div class="card border-0 shadow-sm rounded-3 p-4 mb-4">
     <div class="d-flex justify-content-between align-items-center">
         <div>
-            <h5 class="fw-bold mb-1">Daftar Paket Katering</h5>
-            <small class="text-muted">Kelola paket nasi kotak, prasmanan, harga per porsi, dan daftar menu isi paket</small>
+            <h5 class="fw-bold mb-1">Daftar Paket Katering Prasmanan</h5>
+            <small class="text-muted">Kelola paket katering prasmanan (minimal pemesanan 100 porsi), harga per porsi, dan status aktif. Produk nasi kotak dikelola terpisah di Kelola Menu.</small>
         </div>
         <a href="{{ route('admin.packages.create') }}" class="btn btn-primary">
             <i class="fa fa-plus-circle me-1"></i> Tambah Paket Katering
@@ -23,8 +23,13 @@
                 <img src="{{ asset($pkg->image ?? 'img/menu-3.jpg') }}" alt="{{ $pkg->name }}" class="card-img-top" style="height: 180px; object-fit: cover;">
                 <div class="card-body p-4 d-flex flex-column">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="badge bg-secondary">Min. {{ $pkg->min_order }} Porsi</span>
-                        <h5 class="text-primary fw-bold mb-0">{{ $pkg->formatted_price }} <small class="text-muted fs-6">/pax</small></h5>
+                        <div>
+                            <span class="badge bg-secondary">Min. {{ $pkg->min_order }} Porsi</span>
+                            @if($pkg->isPrasmanan())
+                                <span class="badge bg-warning text-dark">Prasmanan</span>
+                            @endif
+                        </div>
+                        <h5 class="text-primary fw-bold mb-0">{{ $pkg->formatted_price }} <small class="text-muted fs-6">/porsi</small></h5>
                     </div>
                     <h5 class="card-title fw-bold">{{ $pkg->name }}</h5>
                     <p class="card-text text-muted small mb-3">{{ $pkg->description }}</p>

@@ -174,6 +174,9 @@
                                 <span class="text-primary">{{ $item->formatted_price }}</span>
                             </h5>
                             <small class="text-muted">{{ $item->description ?? 'Olahan khas bumbu rempah nusantara lezat dan mantap.' }}</small>
+                            @if($item->hasVariants())
+                                <small class="text-muted mt-1">Variasi: {{ implode(', ', $item->variant_list) }}</small>
+                            @endif
                             <div class="mt-2">
                                 <span class="badge bg-light text-dark border">{{ $item->category->name ?? 'Menu' }}</span>
                                 @if($item->is_popular)

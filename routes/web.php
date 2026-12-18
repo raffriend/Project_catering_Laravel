@@ -38,10 +38,19 @@ Route::get('/katering', [HomeController::class, 'catering'])->name('catering');
 Route::get('/promo', [HomeController::class, 'promo'])->name('promo');
 Route::get('/kontak', [HomeController::class, 'contact'])->name('contact');
 
-// Pemesanan (Otomatis diarahkan login jika belum punya akun)
+// Pemesanan & Pembayaran (Otomatis diarahkan login jika belum punya akun)
 Route::get('/pesan-katering', [PublicOrderController::class, 'showForm'])->name('order.form');
 Route::post('/pesan-katering', [PublicOrderController::class, 'submitOrder'])->name('order.submit');
+Route::get('/pesanan/{order_number}/pembayaran', [PublicOrderController::class, 'showPayment'])->name('order.payment');
+Route::post('/pesanan/{order_number}/pembayaran', [PublicOrderController::class, 'submitPaymentProof'])->name('order.payment.submit');
 Route::get('/pesanan/{order_number}', [PublicOrderController::class, 'summary'])->name('order.summary');
+
+// Media Pembayaran & QRIS (Hanya pengguna login; bukti pembayaran dibatasi pemilik pesanan/staf manager)
+Route::middleware('auth')->group(function () {
+    Route::get('/qris-image/{qrisSetting}', [PublicOrderController::class, 'serveQrisImage'])->name('qris.image');
+    Route::get('/pembayaran/{payment}/bukti', [PublicOrderController::class, 'servePaymentProof'])->name('payment.proof');
+    Route::get('/pembayaran/{payment}/qris', [PublicOrderController::class, 'servePaymentQrisSnapshot'])->name('payment.qris-snapshot');
+});
 
 // Lacak Pesanan (Khusus pengguna login)
 Route::get('/lacak-pesanan/{order_number?}', [OrderTrackingController::class, 'index'])->name('order.tracking');
@@ -97,6 +106,8 @@ Route::prefix('admin')->as('admin.')->middleware(['auth', 'admin'])->group(funct
 
     // Modul Pembayaran & Pelunasan (Pemilik, Admin & Kasir Administrasi)
     Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments.index');
+    Route::post('/payments/qris', [AdminPaymentController::class, 'updateQris'])->name('payments.qris.update');
+    Route::patch('/payments/qris/toggle', [AdminPaymentController::class, 'toggleQris'])->name('payments.qris.toggle');
     Route::get('/payments/{payment}', [AdminPaymentController::class, 'show'])->name('payments.show');
     Route::post('/payments/{payment}/verify', [AdminPaymentController::class, 'verify'])->name('payments.verify');
 

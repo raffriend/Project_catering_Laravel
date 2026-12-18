@@ -31,9 +31,9 @@
             </select>
         </div>
         <div class="col-md-2">
-            <select name="is_popular" class="form-select form-select-sm">
-                <option value="">Semua Popularitas</option>
-                <option value="1" {{ request('is_popular') == '1' ? 'selected' : '' }}>Menu Populer</option>
+            <select name="is_nasi_kotak" class="form-select form-select-sm">
+                <option value="">Semua Tipe</option>
+                <option value="1" {{ request('is_nasi_kotak') == '1' ? 'selected' : '' }}>Nasi Kotak</option>
             </select>
         </div>
         <div class="col-md-3 d-flex gap-2">
@@ -76,8 +76,20 @@
                                     </div>
                                 @endif
                                 <div>
-                                    <strong class="d-block">{{ $menu->name }}</strong>
-                                    <small class="text-muted">{{ Str::limit($menu->description, 45) ?? '-' }}</small>
+                                    <strong class="d-block">
+                                        {{ $menu->name }}
+                                        @if($menu->is_nasi_kotak)
+                                            <span class="badge bg-primary ms-1" style="font-size: 0.7rem;">Nasi Kotak</span>
+                                        @endif
+                                    </strong>
+                                    <small class="text-muted d-block">{{ Str::limit($menu->description, 45) ?? '-' }}</small>
+                                    @if($menu->hasVariants())
+                                        <div class="mt-1 d-flex flex-wrap gap-1">
+                                            @foreach($menu->variant_list as $variant)
+                                                <span class="badge bg-light text-dark border" style="font-size: 0.68rem;">{{ $variant }}</span>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
                         </td>

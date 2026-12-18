@@ -142,7 +142,11 @@
                                                 <td>
                                                     @foreach($ord->items as $item)
                                                         <div class="small">
-                                                            • <strong>{{ $item->item_name }}</strong> ({{ $item->quantity }}x)
+                                                            • <strong>{{ $item->item_name }}</strong>
+                                                            @if($item->variant)
+                                                                <span class="badge bg-info text-dark" style="font-size: 0.68rem;">{{ $item->variant }}</span>
+                                                            @endif
+                                                            ({{ $item->quantity }}x)
                                                         </div>
                                                     @endforeach
                                                 </td>
@@ -162,9 +166,23 @@
                                                 </td>
                                                 <td>
                                                     {!! $ord->payment_status_badge !!}
+                                                    @php
+                                                        $latestOrdPayment = $ord->payments->sortByDesc('id')->first();
+                                                    @endphp
+                                                    @if($latestOrdPayment)
+                                                        <div class="mt-1">{!! $latestOrdPayment->status_badge !!}</div>
+                                                        @if($latestOrdPayment->status === \App\Models\Payment::STATUS_REJECTED && $latestOrdPayment->rejection_reason)
+                                                            <small class="text-danger d-block" style="max-width: 160px;">{{ $latestOrdPayment->rejection_reason }}</small>
+                                                        @endif
+                                                    @endif
                                                 </td>
                                                 <td class="text-center">
                                                     <div class="btn-group-vertical btn-group-sm">
+                                                        @if($ord->payment_status !== 'lunas')
+                                                            <a href="{{ route('order.payment', $ord->order_number) }}" class="btn btn-primary mb-1">
+                                                                <i class="fa fa-qrcode me-1"></i> Bayar QRIS
+                                                            </a>
+                                                        @endif
                                                         <a href="{{ route('order.summary', $ord->order_number) }}" class="btn btn-outline-primary mb-1">
                                                             <i class="fa fa-receipt me-1"></i> Nota / Invoice
                                                         </a>

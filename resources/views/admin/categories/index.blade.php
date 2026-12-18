@@ -49,7 +49,13 @@
                         <td><code>{{ $category->slug }}</code></td>
                         <td><small class="text-muted">{{ Str::limit($category->description, 50) ?? '-' }}</small></td>
                         <td>
-                            <span class="badge bg-secondary">{{ $category->menus_count }} Menu</span>
+                            @if($category->slug === 'katering-prasmanan')
+                                <span class="badge bg-primary">{{ $category->packages_count }} Paket Prasmanan</span>
+                            @elseif($category->slug === 'katering-nasi-kotak')
+                                <span class="badge bg-info text-dark">{{ $nasiKotakCount ?? $category->menus_count }} Produk Nasi Kotak</span>
+                            @else
+                                <span class="badge bg-secondary">{{ $category->menus_count }} Menu</span>
+                            @endif
                         </td>
                         <td>
                             @if($category->is_active)

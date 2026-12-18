@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             MenuSeeder::class,
             CateringPackageSeeder::class,
+            QrisSettingSeeder::class,
             PromotionSeeder::class,
             TestimonialSeeder::class,
         ]);

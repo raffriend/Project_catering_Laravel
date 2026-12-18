@@ -69,31 +69,31 @@
             </a>
         </div>
 
-        <!-- Paket Katering Grid -->
+        <!-- Paket Prasmanan Grid -->
         <div class="text-center mb-5">
-            <h3 class="fw-bold">Pilihan Paket Katering Terlaris</h3>
-            <p class="text-muted">Pilih paket yang paling sesuai dengan kebutuhan acara Anda</p>
+            <h3 class="fw-bold">Pilihan Paket Katering Prasmanan</h3>
+            <p class="text-muted">Ketentuan minimal pemesanan katering prasmanan adalah <strong>100 porsi</strong> (total = jumlah porsi × harga per porsi).</p>
         </div>
 
-        <div class="row g-4">
+        <div class="row g-4 mb-5">
             @foreach($packages as $pkg)
                 <div class="col-lg-4 col-md-6">
                     <div class="card h-100 border-0 shadow rounded-3 overflow-hidden">
-                        <img src="{{ asset($pkg->image ?? 'img/menu-3.jpg') }}" class="card-img-top" alt="{{ $pkg->name }}" style="height: 240px; object-fit: cover;">
+                        <img src="{{ asset($pkg->image ?? 'img/placeholders/packages/prasmanan-dasar.svg') }}" class="card-img-top" alt="{{ $pkg->name }}" style="height: 220px; object-fit: cover;">
                         <div class="card-body p-4 d-flex flex-column">
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="badge bg-secondary">Min. {{ $pkg->min_order }} Porsi</span>
+                                <span class="badge bg-warning text-dark">Min. {{ $pkg->min_order }} Porsi</span>
                                 <h4 class="text-primary fw-bold mb-0">{{ $pkg->formatted_price }} <small class="text-muted fs-6">/porsi</small></h4>
                             </div>
                             <h4 class="card-title fw-bold my-2">{{ $pkg->name }}</h4>
                             <p class="card-text text-muted small mb-3">{{ $pkg->description }}</p>
                             
                             <div class="bg-light p-3 rounded mb-4 flex-grow-1">
-                                <small class="fw-bold d-block mb-2 text-dark border-bottom pb-1">Daftar Menu Paket:</small>
+                                <small class="fw-bold d-block mb-2 text-dark border-bottom pb-1">Ketentuan Paket:</small>
                                 <pre class="text-dark small mb-0" style="font-family: inherit; white-space: pre-line; line-height: 1.6;">{{ $pkg->includes }}</pre>
                             </div>
 
-                            <a href="{{ route('order.form', ['package_id' => $pkg->id]) }}" class="btn btn-primary w-100 py-3">
+                            <a href="{{ route('order.form', ['order_type' => 'catering_paket', 'package_id' => $pkg->id]) }}" class="btn btn-primary w-100 py-3">
                                 <i class="fa fa-shopping-cart me-2"></i> Pilih Paket Ini
                             </a>
                         </div>
@@ -101,6 +101,40 @@
                 </div>
             @endforeach
         </div>
+
+        <!-- Katering Nasi Kotak Section (Terpisah dari Prasmanan, tanpa minimal 100 porsi) -->
+        @if(($nasiKotakMenus ?? collect())->count() > 0)
+            <div class="text-center mb-4 pt-4 border-top">
+                <span class="badge bg-primary px-3 py-2 mb-2">TANPA MINIMAL 100 PORSI</span>
+                <h3 class="fw-bold">Katering Nasi Kotak CV. Kedai Agung</h3>
+                <p class="text-muted">Nasi kotak dapat dipesan secara terpisah dengan pilihan variasi lauk sesuai kebutuhan acara Anda.</p>
+            </div>
+            <div class="row g-3 mb-4">
+                @foreach($nasiKotakMenus as $nk)
+                    <div class="col-lg-6">
+                        <div class="d-flex align-items-center bg-white p-3 rounded shadow-sm border h-100">
+                            <img src="{{ asset($nk->image ?? 'img/placeholders/menus/nasi-ayam.svg') }}" alt="{{ $nk->name }}" class="rounded flex-shrink-0" style="width: 75px; height: 75px; object-fit: cover;">
+                            <div class="ps-3 w-100">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h6 class="fw-bold mb-0">{{ $nk->name }}</h6>
+                                    <strong class="text-primary">{{ $nk->formatted_price }}</strong>
+                                </div>
+                                @if($nk->hasVariants())
+                                    <small class="text-muted d-block mt-1">Variasi: {{ implode(', ', $nk->variant_list) }}</small>
+                                @else
+                                    <small class="text-muted d-block mt-1">{{ $nk->description }}</small>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+            <div class="text-center">
+                <a href="{{ route('order.form', ['order_type' => 'catering_custom']) }}" class="btn btn-outline-primary py-3 px-5">
+                    <i class="fa fa-box me-2"></i>Pesan Katering Nasi Kotak Sekarang
+                </a>
+            </div>
+        @endif
     </div>
 </div>
 <!-- Layanan Overview End -->

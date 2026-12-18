@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Menu;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -11,8 +12,10 @@ class CategoryController extends Controller
 {
     public function index()
     {
-        $categories = Category::withCount('menus')->latest()->paginate(10);
-        return view('admin.categories.index', compact('categories'));
+        $categories = Category::withCount(['menus', 'packages'])->latest()->paginate(10);
+        $nasiKotakCount = Menu::where('is_nasi_kotak', true)->count();
+
+        return view('admin.categories.index', compact('categories', 'nasiKotakCount'));
     }
 
     public function create()
@@ -34,16 +37,27 @@ class CategoryController extends Controller
             'image.max' => 'Ukuran gambar maksimal 2MB.',
         ]);
 
+        $slug = Str::slug($validated['name']);
+        if (Category::where('slug', $slug)->exists()) {
+            return back()->withInput()->withErrors([
+                'name' => 'Kategori dengan nama serupa sudah tersedia.',
+            ]);
+        }
+
         $imagePath = null;
         if ($request->hasFile('image')) {
-            $imageName = time() . '_' . Str::slug($request->name) . '.' . $request->file('image')->getClientOriginalExtension();
-            $request->file('image')->move(public_path('uploads/categories'), $imageName);
+            $uploadDir = public_path('uploads/categories');
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+            $imageName = time() . '_' . $slug . '.' . $request->file('image')->getClientOriginalExtension();
+            $request->file('image')->move($uploadDir, $imageName);
             $imagePath = 'uploads/categories/' . $imageName;
         }
 
         Category::create([
             'name' => $validated['name'],
-            'slug' => Str::slug($validated['name']),
+            'slug' => $slug,
             'description' => $validated['description'],
             'image' => $imagePath,
             'is_active' => $request->has('is_active'),
@@ -69,16 +83,27 @@ class CategoryController extends Controller
             'name.unique' => 'Nama kategori sudah digunakan.',
         ]);
 
+        $slug = Str::slug($validated['name']);
+        if (Category::where('slug', $slug)->where('id', '!=', $category->id)->exists()) {
+            return back()->withInput()->withErrors([
+                'name' => 'Kategori dengan nama serupa sudah tersedia.',
+            ]);
+        }
+
         $imagePath = $category->image;
         if ($request->hasFile('image')) {
-            $imageName = time() . '_' . Str::slug($request->name) . '.' . $request->file('image')->getClientOriginalExtension();
-            $request->file('image')->move(public_path('uploads/categories'), $imageName);
+            $uploadDir = public_path('uploads/categories');
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+            $imageName = time() . '_' . $slug . '.' . $request->file('image')->getClientOriginalExtension();
+            $request->file('image')->move($uploadDir, $imageName);
             $imagePath = 'uploads/categories/' . $imageName;
         }
 
         $category->update([
             'name' => $validated['name'],
-            'slug' => Str::slug($validated['name']),
+            'slug' => $slug,
             'description' => $validated['description'],
             'image' => $imagePath,
             'is_active' => $request->has('is_active'),
@@ -89,12 +114,11 @@ class CategoryController extends Controller
 
     public function destroy(Category $category)
     {
-        if ($category->menus()->count() > 0) {
-            return back()->with('error', 'Kategori tidak dapat dihapus karena masih memiliki ' . $category->menus()->count() . ' menu terkait.');
+        if ($category->menus()->count() > 0 || $category->packages()->count() > 0) {
+            return back()->with('error', 'Kategori tidak dapat dihapus karena masih memiliki menu atau paket terkait.');
         }
 
         $category->delete();
         return redirect()->route('admin.categories.index')->with('success', 'Kategori berhasil dihapus.');
     }
 }
-

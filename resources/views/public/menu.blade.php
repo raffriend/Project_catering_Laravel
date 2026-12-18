@@ -55,11 +55,18 @@
                     </a>
                 </li>
                 @foreach($categories as $cat)
+                    @php
+                        $catCount = match($cat->slug) {
+                            'katering-prasmanan' => $cat->packages->count(),
+                            'katering-nasi-kotak' => $nasiKotakCount,
+                            default => $cat->menus->count(),
+                        };
+                    @endphp
                     <li class="nav-item">
                         <a class="d-flex align-items-center text-start mx-3 pb-3 {{ request('category') == $cat->slug ? 'active' : '' }}" href="{{ route('menu', ['category' => $cat->slug]) }}">
-                            <i class="fa fa-hamburger fa-2x text-primary"></i>
+                            <i class="fa {{ $cat->slug === 'katering-prasmanan' ? 'fa-concierge-bell' : 'fa-hamburger' }} fa-2x text-primary"></i>
                             <div class="ps-3">
-                                <small class="text-body">{{ $cat->menus->count() }} Pilihan</small>
+                                <small class="text-body">{{ $catCount }} Pilihan</small>
                                 <h6 class="mt-n1 mb-0">{{ $cat->name }}</h6>
                             </div>
                         </a>
@@ -67,29 +74,62 @@
                 @endforeach
             </ul>
 
+            <!-- Prasmanan Section when filtering Katering Prasmanan -->
+            @if(($selectedCategory ?? null) === 'katering-prasmanan' && $prasmananPackages->count() > 0)
+                <div class="row g-4 text-start mb-4">
+                    @foreach($prasmananPackages as $pkg)
+                        <div class="col-lg-4 col-md-6">
+                            <div class="card h-100 border-0 shadow-sm rounded-3 overflow-hidden">
+                                <img src="{{ asset($pkg->image ?? 'img/placeholders/packages/prasmanan-dasar.svg') }}" class="card-img-top" alt="{{ $pkg->name }}" style="height: 200px; object-fit: cover;">
+                                <div class="card-body p-4 d-flex flex-column">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="badge bg-warning text-dark">Min. {{ $pkg->min_order }} Porsi</span>
+                                        <h5 class="text-primary fw-bold mb-0">{{ $pkg->formatted_price }} <small class="text-muted fs-6">/porsi</small></h5>
+                                    </div>
+                                    <h5 class="fw-bold">{{ $pkg->name }}</h5>
+                                    <p class="text-muted small flex-grow-1">{{ $pkg->description }}</p>
+                                    <a href="{{ route('order.form', ['order_type' => 'catering_paket', 'package_id' => $pkg->id]) }}" class="btn btn-primary w-100">
+                                        <i class="fa fa-shopping-cart me-1"></i> Pesan Prasmanan
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
             <!-- Menu Grid -->
             <div class="row g-4 text-start">
                 @forelse($menus as $menu)
                     <div class="col-lg-6">
                         <div class="d-flex align-items-center bg-white p-3 rounded shadow-sm h-100 border">
-                            <img class="flex-shrink-0 img-fluid rounded" src="{{ asset($menu->image ?? 'img/menu-1.jpg') }}" alt="{{ $menu->name }}" style="width: 90px; height: 90px; object-fit: cover;">
+                            <img class="flex-shrink-0 img-fluid rounded" src="{{ asset($menu->image ?? 'img/placeholders/menus/nasi-ayam.svg') }}" alt="{{ $menu->name }}" style="width: 90px; height: 90px; object-fit: cover;">
                             <div class="w-100 d-flex flex-column text-start ps-4">
                                 <h5 class="d-flex justify-content-between border-bottom pb-2">
                                     <span>{{ $menu->name }}</span>
                                     <span class="text-primary">{{ $menu->formatted_price }}</span>
                                 </h5>
                                 <small class="text-muted mb-2">{{ $menu->description ?? 'Olahan bumbu rempah autentik khas CV. Kedai Agung.' }}</small>
-                                <div class="d-flex justify-content-between align-items-center">
+                                @if($menu->hasVariants())
+                                    <div class="mb-2">
+                                        <small class="fw-bold text-dark d-block mb-1">Pilihan Variasi Lauk:</small>
+                                        <div class="d-flex flex-wrap gap-1">
+                                            @foreach($menu->variant_list as $variant)
+                                                <span class="badge bg-light text-dark border" style="font-size: 0.72rem;">{{ $variant }}</span>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
+                                <div class="d-flex justify-content-between align-items-center mt-auto">
                                     <div>
                                         <span class="badge bg-light text-dark border">{{ $menu->category->name }}</span>
-                                        @if($menu->is_daily)
-                                            <span class="badge bg-info text-dark">Menu Harian</span>
+                                        @if($menu->is_nasi_kotak)
+                                            <span class="badge bg-primary">Nasi Kotak</span>
                                         @endif
                                         @if($menu->is_popular)
                                             <span class="badge bg-warning text-dark"><i class="fa fa-star me-1"></i>Favorit</span>
                                         @endif
                                     </div>
-                                    <a href="{{ route('order.form') }}" class="btn btn-sm btn-outline-primary py-1 px-3">
+                                    <a href="{{ route('order.form', ['order_type' => 'catering_custom', 'menu_id' => $menu->id]) }}" class="btn btn-sm btn-outline-primary py-1 px-3">
                                         Pesan
                                     </a>
                                 </div>
@@ -110,6 +150,7 @@
             <div class="d-flex justify-content-center mt-5">
                 {{ $menus->links('pagination::bootstrap-5') }}
             </div>
+            @endif
         </div>
     </div>
 </div>

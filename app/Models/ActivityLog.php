@@ -27,6 +27,8 @@ class ActivityLog extends Model
         'order.cancellation_approved' => 'Setujui Pembatalan',
         'order.cancellation_rejected' => 'Tolak Pembatalan',
         'payment.verified' => 'Verifikasi Pembayaran',
+        'qris.updated' => 'Perbarui Pengaturan QRIS',
+        'qris.toggled' => 'Ubah Status QRIS',
     ];
 
     protected $fillable = [

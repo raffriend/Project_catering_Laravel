@@ -16,20 +16,24 @@ class Menu extends Model
         'name',
         'slug',
         'description',
+        'variants',
         'price',
         'image',
         'is_daily',
         'is_popular',
         'is_available',
+        'is_nasi_kotak',
     ];
 
     protected function casts(): array
     {
         return [
+            'variants' => 'array',
             'price' => 'decimal:2',
             'is_daily' => 'boolean',
             'is_popular' => 'boolean',
             'is_available' => 'boolean',
+            'is_nasi_kotak' => 'boolean',
         ];
     }
 
@@ -46,6 +50,26 @@ class Menu extends Model
     public function orderItems(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function hasVariants(): bool
+    {
+        return !empty($this->variant_list);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function getVariantListAttribute(): array
+    {
+        if (!is_array($this->variants)) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map(
+            fn ($item) => trim((string) $item),
+            $this->variants
+        ), fn ($item) => $item !== ''));
     }
 
     public function getFormattedPriceAttribute(): string

@@ -89,7 +89,12 @@ class OrderNumberAndTrackingTest extends TestCase
         ]);
 
         $order = Order::firstOrFail();
-        $response->assertRedirect(route('order.summary', $order->order_number));
+        $response->assertRedirect(route('order.payment', $order->order_number));
+
+        // Payment page shows order number right after checkout
+        $this->actingAs($customer)->get(route('order.payment', $order->order_number))
+            ->assertStatus(200)
+            ->assertSee($order->order_number);
 
         // Confirmation page displays all required fields and survives page refresh (GET without session flash)
         $this->actingAs($customer)->get(route('order.summary', $order->order_number))

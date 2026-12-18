@@ -37,8 +37,26 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label class="form-label fw-bold">Minimal Pemesanan (Porsi/Box) <span class="text-danger">*</span></label>
-                        <input type="number" name="min_order" class="form-control @error('min_order') is-invalid @enderror" value="{{ old('min_order', 15) }}" min="1" required>
+                        <label class="form-label fw-bold">Jenis Paket <span class="text-danger">*</span></label>
+                        <select name="package_type" id="package_type" class="form-select">
+                            <option value="prasmanan" {{ old('package_type', 'prasmanan') === 'prasmanan' ? 'selected' : '' }}>Katering Prasmanan (Min. 100 Porsi)</option>
+                            <option value="paket" {{ old('package_type') === 'paket' ? 'selected' : '' }}>Paket Acara Lainnya</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Kategori Paket</label>
+                        <select name="category_id" class="form-select">
+                            @foreach($categories as $cat)
+                                <option value="{{ $cat->id }}" {{ old('category_id', $prasmananCategoryId) == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Minimal Pemesanan (Porsi) <span class="text-danger">*</span></label>
+                        <input type="number" name="min_order" id="min_order" class="form-control @error('min_order') is-invalid @enderror" value="{{ old('min_order', 100) }}" min="100" required>
+                        <small class="text-muted">Ketentuan prasmanan: minimal 100 porsi.</small>
                         @error('min_order')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -78,4 +96,21 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.getElementById('package_type')?.addEventListener('change', function () {
+        const minInput = document.getElementById('min_order');
+        if (!minInput) return;
+        if (this.value === 'prasmanan') {
+            minInput.min = 100;
+            if (parseInt(minInput.value || '0', 10) < 100) {
+                minInput.value = 100;
+            }
+        } else {
+            minInput.min = 1;
+        }
+    });
+</script>
+@endpush
 

@@ -4,17 +4,132 @@
 @section('page_title', 'Kelola Pembayaran Pesanan')
 
 @section('content')
+<!-- PENGATURAN QRIS (Hanya Manager yang dapat mengubah; Kasir hanya melihat) -->
 <div class="card border-0 shadow-sm rounded-3 p-4 mb-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 border-bottom pb-3">
+        <div>
+            <h5 class="fw-bold mb-1"><i class="fa fa-qrcode text-primary me-2"></i>PENGATURAN QRIS</h5>
+            <small class="text-muted">Sumber tunggal QRIS pembayaran pelanggan CV. Kedai Agung</small>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            @if($qrisSetting && $qrisSetting->is_active)
+                <span class="badge bg-success px-3 py-2"><i class="fa fa-check-circle me-1"></i> QRIS Aktif</span>
+            @elseif($qrisSetting)
+                <span class="badge bg-secondary px-3 py-2"><i class="fa fa-pause-circle me-1"></i> QRIS Nonaktif</span>
+            @else
+                <span class="badge bg-warning text-dark px-3 py-2">Belum Diatur</span>
+            @endif
+
+            @if(Auth::user()->isOwner() && $qrisSetting)
+                <form action="{{ route('admin.payments.qris.toggle') }}" method="POST" class="m-0">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="btn btn-sm {{ $qrisSetting->is_active ? 'btn-outline-danger' : 'btn-outline-success' }}">
+                        <i class="fa {{ $qrisSetting->is_active ? 'fa-power-off' : 'fa-play' }} me-1"></i>
+                        {{ $qrisSetting->is_active ? 'Nonaktifkan QRIS' : 'Aktifkan QRIS' }}
+                    </button>
+                </form>
+            @endif
+        </div>
+    </div>
+
+    <div class="row g-4 align-items-center">
+        <div class="col-md-4 text-center">
+            <div class="p-3 bg-light border rounded-3">
+                @if($qrisSetting && $qrisSetting->image_url)
+                    <img src="{{ $qrisSetting->image_url }}" alt="{{ $qrisSetting->title }}" class="img-fluid rounded shadow-sm mb-2" style="max-height: 240px; object-fit: contain;" id="currentQrisImage">
+                    <div class="fw-bold small text-dark">{{ $qrisSetting->title }}</div>
+                    <small class="text-muted d-block">
+                        Terakhir diperbarui:
+                        <strong>{{ $qrisSetting->updated_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</strong>
+                    </small>
+                    @if($qrisSetting->updatedBy)
+                        <small class="text-muted d-block">Oleh: {{ $qrisSetting->updatedBy->name }}</small>
+                    @endif
+                @else
+                    <div class="py-4 text-muted">
+                        <i class="fa fa-qrcode fa-4x mb-2 opacity-50"></i>
+                        <p class="small mb-0">Belum ada gambar QRIS yang diunggah.</p>
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            @if(Auth::user()->isOwner())
+                <form action="{{ route('admin.payments.qris.update') }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Label / Nama QRIS</label>
+                            <input type="text" name="title" class="form-control" value="{{ old('title', $qrisSetting->title ?? 'QRIS Resmi CV. Kedai Agung') }}" placeholder="Contoh: QRIS Resmi CV. Kedai Agung">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Unggah / Ganti Gambar QRIS Baru <span class="text-danger">*</span></label>
+                            <input type="file" name="qris_image" id="qrisImageInput" class="form-control @error('qris_image') is-invalid @enderror" accept="image/jpeg,image/png,image/webp" required>
+                            <small class="text-muted">Format JPG, PNG, WEBP. Maks 2MB.</small>
+                            @error('qris_image')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="col-12 d-none" id="qrisPreviewBox">
+                            <div class="p-3 border border-primary rounded-3 bg-light d-flex align-items-center gap-3">
+                                <img src="" alt="Preview QRIS Baru" id="qrisPreviewImg" class="rounded border" style="width: 110px; height: 110px; object-fit: contain; background: #fff;">
+                                <div>
+                                    <span class="badge bg-primary mb-1">Preview Sebelum Disimpan</span>
+                                    <div class="small text-muted">Pastikan gambar QRIS jelas dan dapat dipindai sebelum menekan tombol Simpan QRIS Baru.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="is_active" id="qrisIsActive" value="1" checked>
+                                <label class="form-check-label small fw-bold" for="qrisIsActive">Langsung aktifkan QRIS ini untuk transaksi baru</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="fa fa-save me-1"></i> Simpan QRIS Baru
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                <div class="alert alert-light border mt-3 mb-0 small text-muted">
+                    <i class="fa fa-shield-alt text-primary me-1"></i>
+                    QRIS baru langsung tampil pada halaman pembayaran pesanan baru pelanggan. Transaksi lama tetap menyimpan referensi QRIS saat pembayaran dibuat.
+                </div>
+            @else
+                <div class="alert alert-info mb-0">
+                    <h6 class="fw-bold mb-1"><i class="fa fa-info-circle me-1"></i> Informasi Akses Kasir</h6>
+                    <p class="mb-0 small">
+                        Pengaturan dan penggantian gambar QRIS hanya dapat dilakukan oleh <strong>Manager</strong>.
+                        Sebagai Kasir, Anda dapat melihat status QRIS aktif di samping dan memverifikasi bukti pembayaran pelanggan pada tabel transaksi di bawah ini.
+                    </p>
+                </div>
+            @endif
+        </div>
+    </div>
+</div>
+
+<!-- Daftar Transaksi Pembayaran -->
+<div class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <div>
             <h5 class="fw-bold mb-1">Daftar Transaksi Pembayaran</h5>
-            <small class="text-muted">Konfirmasi bukti transfer / QRIS dari pelanggan dan pantau pembayaran lunas / tertunda</small>
+            <small class="text-muted">Konfirmasi bukti transfer / QRIS dari pelanggan dan pantau pembayaran terverifikasi / menunggu</small>
         </div>
-        @if($pendingCount > 0)
-            <span class="badge bg-danger fs-6 px-3 py-2">
-                <i class="fa fa-bell me-1"></i> {{ $pendingCount }} Pembayaran Menunggu Konfirmasi
-            </span>
-        @endif
+        <div class="d-flex gap-2 flex-wrap">
+            @if(($waitingPaymentCount ?? 0) > 0)
+                <span class="badge bg-secondary fs-6 px-3 py-2">
+                    {{ $waitingPaymentCount }} Menunggu Pembayaran
+                </span>
+            @endif
+            @if($pendingCount > 0)
+                <span class="badge bg-danger fs-6 px-3 py-2">
+                    <i class="fa fa-bell me-1"></i> {{ $pendingCount }} Menunggu Verifikasi
+                </span>
+            @endif
+        </div>
     </div>
 
     <!-- Filter Form -->
@@ -22,16 +137,17 @@
         <div class="col-md-3">
             <select name="status" class="form-select form-select-sm">
                 <option value="">Semua Status Verifikasi</option>
-                <option value="menunggu_konfirmasi" {{ request('status') == 'menunggu_konfirmasi' ? 'selected' : '' }}>Menunggu Konfirmasi</option>
-                <option value="diterima" {{ request('status') == 'diterima' ? 'selected' : '' }}>Diterima (Sah)</option>
+                <option value="menunggu_pembayaran" {{ request('status') == 'menunggu_pembayaran' ? 'selected' : '' }}>Menunggu Pembayaran</option>
+                <option value="menunggu_konfirmasi" {{ request('status') == 'menunggu_konfirmasi' ? 'selected' : '' }}>Menunggu Verifikasi</option>
+                <option value="diterima" {{ request('status') == 'diterima' ? 'selected' : '' }}>Terverifikasi (Sah)</option>
                 <option value="ditolak" {{ request('status') == 'ditolak' ? 'selected' : '' }}>Ditolak</option>
             </select>
         </div>
         <div class="col-md-3">
             <select name="payment_method" class="form-select form-select-sm">
                 <option value="">Semua Metode Pembayaran</option>
-                <option value="transfer" {{ request('payment_method') == 'transfer' ? 'selected' : '' }}>Transfer Bank</option>
                 <option value="qris" {{ request('payment_method') == 'qris' ? 'selected' : '' }}>QRIS</option>
+                <option value="transfer" {{ request('payment_method') == 'transfer' ? 'selected' : '' }}>Transfer Bank</option>
                 <option value="cash" {{ request('payment_method') == 'cash' ? 'selected' : '' }}>Cash / Tunai</option>
             </select>
         </div>
@@ -86,8 +202,8 @@
                             {{ $pay->payment_date->format('d/m/Y H:i') }}
                         </td>
                         <td>
-                            @if($pay->proof_image)
-                                <a href="{{ asset($pay->proof_image) }}" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2">
+                            @if($pay->proof_url)
+                                <a href="{{ $pay->proof_url }}" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2">
                                     <i class="fa fa-image me-1"></i> Lihat Foto
                                 </a>
                             @else
@@ -119,3 +235,22 @@
 </div>
 @endsection
 
+@push('scripts')
+<script>
+    document.getElementById('qrisImageInput')?.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        const box = document.getElementById('qrisPreviewBox');
+        const img = document.getElementById('qrisPreviewImg');
+        if (!file || !box || !img) {
+            box?.classList.add('d-none');
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+            img.src = evt.target.result;
+            box.classList.remove('d-none');
+        };
+        reader.readAsDataURL(file);
+    });
+</script>
+@endpush
