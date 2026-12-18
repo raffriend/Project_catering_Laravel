@@ -85,7 +85,7 @@
     </div>
 
     <div class="row g-4">
-        <div class="col-lg-6">
+        <div class="col-12">
             <h6 class="fw-bold text-muted mb-2">Pesanan Menunggu Konfirmasi ({{ $pendingOrdersCount }})</h6>
             @if($pendingOrdersList->count() > 0)
                 <div class="table-responsive">
@@ -123,7 +123,7 @@
             @endif
         </div>
 
-        <div class="col-lg-6">
+        <div class="col-12">
             <h6 class="fw-bold text-muted mb-2">Pembayaran Menunggu Verifikasi ({{ $pendingPaymentsCount }})</h6>
             @if($pendingPaymentsList->count() > 0)
                 <div class="table-responsive">

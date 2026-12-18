@@ -182,7 +182,7 @@ Ubah / Koreksi Pesanan <span class="text-primary">{{ $order->order_number }}</sp
             </div>
 
             <div class="d-flex justify-content-end gap-2">
-                <a href="{{ route('admin.orders.show', $order->id) }}" class="btn btn-secondary px-4">
+                <a href="{{ route('admin.orders.index') }}" class="btn btn-secondary px-4">
                     Batal
                 </a>
                 <button type="submit" class="btn btn-primary px-4 fw-bold">
