@@ -90,8 +90,8 @@ Route::prefix('customer')->as('customer.')->middleware(['auth', 'customer'])->gr
 Route::prefix('admin')->as('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
-    // Modul Kasir Restoran Ampera (POS Offline) — DINONAKTIFKAN (Fokus Sistem Katering)
-    // Route::get('/ampera', [AdminAmperaController::class, 'index'])->name('ampera.index');
+    // Modul Karyawan (Dashboard Operasional Karyawan — menggantikan POS Ampera)
+    Route::get('/karyawan', [AdminAmperaController::class, 'index'])->name('karyawan.index');
     // Route::post('/ampera', [AdminAmperaController::class, 'store'])->name('ampera.store');
     // Route::get('/ampera/{order}/receipt', [AdminAmperaController::class, 'receipt'])->name('ampera.receipt');
 
@@ -116,11 +116,11 @@ Route::prefix('admin')->as('admin.')->middleware(['auth', 'admin'])->group(funct
 
     // Modul Pengelolaan Master & Laporan (Khusus Owner & Admin; Cashier diblokir)
     Route::middleware('owner')->group(function () {
-        Route::resource('categories', AdminCategoryController::class);
-        Route::resource('menus', AdminMenuController::class);
+        Route::resource('categories', AdminCategoryController::class)->except(['show']);
+        Route::resource('menus', AdminMenuController::class)->except(['show']);
         Route::resource('daily-menus', AdminDailyMenuController::class)->only(['index', 'store', 'destroy']);
-        Route::resource('packages', AdminPackageController::class);
-        Route::resource('promotions', AdminPromotionController::class);
+        Route::resource('packages', AdminPackageController::class)->except(['show']);
+        Route::resource('promotions', AdminPromotionController::class)->except(['show']);
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
     });
 });

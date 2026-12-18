@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Cook;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Services\OrderStatusTransitionService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -20,14 +21,18 @@ class DashboardController extends Controller
             ->orderBy('delivery_time')
             ->get();
 
+        $urgentCutoff = Carbon::today()->addDays(4);
         $confirmedCount = $orders->where('status', Order::STATUS_DIKONFIRMASI)->count();
         $processingCount = $orders->where('status', Order::STATUS_DIPROSES)->count();
+        $urgentCount = $orders->filter(function ($order) use ($urgentCutoff) {
+            return $order->delivery_date && $order->delivery_date->copy()->startOfDay()->lte($urgentCutoff);
+        })->count();
         $readyCount = Order::where('order_type', 'like', 'catering%')
             ->where('status', Order::STATUS_SIAP)
             ->count();
         $totalPortions = $orders->sum(fn ($order) => $order->items->sum('quantity'));
 
-        return view('cook.dashboard', compact('orders', 'confirmedCount', 'processingCount', 'readyCount', 'totalPortions'));
+        return view('cook.dashboard', compact('orders', 'confirmedCount', 'processingCount', 'urgentCount', 'readyCount', 'totalPortions', 'urgentCutoff'));
     }
 
     public function updateStatus(Request $request, Order $order, OrderStatusTransitionService $transitionService)

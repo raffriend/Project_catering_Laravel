@@ -31,6 +31,22 @@ class DashboardController extends Controller
         $totalCustomers = Customer::count();
         $totalRevenue = Payment::where('status', 'diterima')->sum('amount');
 
+        // Antrean Khusus Kasir / Administrasi
+        $unpaidOrdersCount = Order::whereNotIn('status', [Order::STATUS_DIBATALKAN, Order::STATUS_DITOLAK, Order::STATUS_SELESAI])
+            ->whereIn('payment_status', ['belum_bayar', 'dp'])
+            ->count();
+
+        $pendingOrdersList = Order::whereIn('status', [Order::STATUS_MENUNGGU_KONFIRMASI, 'masuk'])
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $pendingPaymentsList = Payment::with('order')
+            ->where('status', 'menunggu_konfirmasi')
+            ->latest()
+            ->take(5)
+            ->get();
+
         // Pesanan Terbaru (5 teratas)
         $recentOrders = Order::with(['items', 'customer', 'payments'])
             ->latest()
@@ -71,6 +87,9 @@ class DashboardController extends Controller
             'totalCategories',
             'totalCustomers',
             'totalRevenue',
+            'unpaidOrdersCount',
+            'pendingOrdersList',
+            'pendingPaymentsList',
             'recentOrders',
             'topMenus',
             'chartDates',

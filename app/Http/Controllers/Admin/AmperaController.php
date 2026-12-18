@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Category;
 use App\Models\Menu;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,38 +18,139 @@ class AmperaController extends Controller
 {
     public function index(Request $request)
     {
-        $categories = Category::where('is_active', true)->with(['menus' => function($q) {
-            $q->where('is_available', true);
-        }])->get();
-
-        $menusQuery = Menu::with('category')->where('is_available', true);
-
-        if ($request->filled('category_id')) {
-            $menusQuery->where('category_id', $request->category_id);
-        }
+        $query = User::whereIn('role', User::STAFF_ROLES);
 
         if ($request->filled('search')) {
-            $menusQuery->where('name', 'like', '%' . $request->search . '%');
+            $search = trim((string) $request->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            });
         }
 
-        $menus = $menusQuery->orderBy('name')->get();
+        if ($request->filled('role') && in_array($request->role, User::STAFF_ROLES, true)) {
+            $query->where('role', $request->role);
+        }
 
-        // Transaksi Ampera hari ini
-        $todayTransactions = Order::with('items')
-            ->where('order_type', 'ampera')
-            ->whereDate('created_at', Carbon::today())
+        if ($request->filled('status')) {
+            if ($request->status === 'active') {
+                $query->where(function ($q) {
+                    $q->where('is_active', true)->orWhereNull('is_active');
+                });
+            } elseif ($request->status === 'inactive') {
+                $query->where('is_active', false);
+            }
+        }
+
+        $employees = $query->orderBy('role')->orderBy('name')->paginate(10)->withQueryString();
+
+        // Ringkasan statistik karyawan
+        $totalEmployees = User::whereIn('role', User::STAFF_ROLES)->count();
+        $activeEmployees = User::whereIn('role', User::STAFF_ROLES)
+            ->where(function ($q) {
+                $q->where('is_active', true)->orWhereNull('is_active');
+            })
+            ->count();
+        $inactiveEmployees = User::whereIn('role', User::STAFF_ROLES)
+            ->where('is_active', false)
+            ->count();
+
+        $rawRoleCounts = User::whereIn('role', User::STAFF_ROLES)
+            ->select('role', DB::raw('COUNT(*) as total'))
+            ->groupBy('role')
+            ->pluck('total', 'role');
+
+        $roleCounts = [];
+        foreach (User::STAFF_ROLES as $roleKey) {
+            $roleCounts[$roleKey] = (int) ($rawRoleCounts[$roleKey] ?? 0);
+        }
+
+        // Ringkasan beban kerja operasional saat ini dari tabel orders
+        $cashierPendingOrders = Order::whereIn('status', [Order::STATUS_MENUNGGU_KONFIRMASI, 'masuk'])->count();
+        $cashierUnpaidOrders = Order::whereNotIn('status', [Order::STATUS_DIBATALKAN, Order::STATUS_DITOLAK, Order::STATUS_SELESAI])
+            ->whereIn('payment_status', ['belum_bayar', 'dp'])
+            ->count();
+        $cookConfirmedOrders = Order::where('order_type', 'like', 'catering%')
+            ->where('status', Order::STATUS_DIKONFIRMASI)
+            ->count();
+        $cookProcessingOrders = Order::where('order_type', 'like', 'catering%')
+            ->where('status', Order::STATUS_DIPROSES)
+            ->count();
+        $deliveryReadyOrders = Order::where('order_type', 'like', 'catering%')
+            ->where(function ($q) {
+                $q->where('metode_penyerahan', Order::DELIVERY_ANTAR)
+                    ->orWhereNull('metode_penyerahan');
+            })
+            ->where('status', Order::STATUS_SIAP)
+            ->count();
+        $deliveryOnWayOrders = Order::where('order_type', 'like', 'catering%')
+            ->where(function ($q) {
+                $q->where('metode_penyerahan', Order::DELIVERY_ANTAR)
+                    ->orWhereNull('metode_penyerahan');
+            })
+            ->whereIn('status', [Order::STATUS_SEDANG_DIANTAR, 'dikirim'])
+            ->count();
+
+        // Pembagian Tugas Karyawan per Divisi (F-05)
+        $divisionStaff = User::whereIn('role', ['cashier', 'cook', 'delivery'])
+            ->where(function ($q) {
+                $q->where('is_active', true)->orWhereNull('is_active');
+            })
+            ->orderBy('name')
+            ->get()
+            ->groupBy('role');
+
+        $cashierPendingPaymentsCount = Payment::where('status', 'menunggu_konfirmasi')->count();
+
+        $cashierTasks = Order::whereNotIn('status', [Order::STATUS_DIBATALKAN, Order::STATUS_DITOLAK, Order::STATUS_SELESAI])
+            ->where(function ($q) {
+                $q->whereIn('status', [Order::STATUS_MENUNGGU_KONFIRMASI, 'masuk'])
+                    ->orWhereIn('payment_status', ['belum_bayar', 'dp']);
+            })
+            ->orderBy('delivery_date')
             ->latest()
-            ->take(10)
+            ->take(5)
             ->get();
 
-        $todayTotalSales = Order::where('order_type', 'ampera')
-            ->whereDate('created_at', Carbon::today())
-            ->where('payment_status', 'lunas')
-            ->sum('total_amount');
+        $cookTasks = Order::with('items')
+            ->where('order_type', 'like', 'catering%')
+            ->whereIn('status', [Order::STATUS_DIKONFIRMASI, Order::STATUS_DIPROSES])
+            ->orderBy('delivery_date')
+            ->orderBy('delivery_time')
+            ->take(5)
+            ->get();
 
-        $todayCount = $todayTransactions->count();
+        $deliveryTasks = Order::with('items')
+            ->where('order_type', 'like', 'catering%')
+            ->where(function ($q) {
+                $q->where('metode_penyerahan', Order::DELIVERY_ANTAR)
+                    ->orWhereNull('metode_penyerahan');
+            })
+            ->whereIn('status', [Order::STATUS_SIAP, Order::STATUS_SEDANG_DIANTAR, 'dikirim'])
+            ->orderBy('delivery_date')
+            ->orderBy('delivery_time')
+            ->take(5)
+            ->get();
 
-        return view('admin.ampera.index', compact('categories', 'menus', 'todayTransactions', 'todayTotalSales', 'todayCount'));
+        return view('admin.ampera.index', compact(
+            'employees',
+            'totalEmployees',
+            'activeEmployees',
+            'inactiveEmployees',
+            'roleCounts',
+            'cashierPendingOrders',
+            'cashierUnpaidOrders',
+            'cashierPendingPaymentsCount',
+            'cookConfirmedOrders',
+            'cookProcessingOrders',
+            'deliveryReadyOrders',
+            'deliveryOnWayOrders',
+            'divisionStaff',
+            'cashierTasks',
+            'cookTasks',
+            'deliveryTasks'
+        ));
     }
 
     public function store(Request $request)

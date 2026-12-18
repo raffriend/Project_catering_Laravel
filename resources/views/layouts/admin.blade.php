@@ -165,6 +165,9 @@
                     <a href="{{ route('admin.customers.index') }}" class="nav-link {{ request()->routeIs('admin.customers*') ? 'active' : '' }}">
                         <i class="fa fa-users"></i> Pelanggan
                     </a>
+                    <a href="{{ route('admin.karyawan.index') }}" class="nav-link {{ request()->routeIs('admin.karyawan*') ? 'active' : '' }}">
+                        <i class="fa fa-id-badge"></i> Modul Karyawan
+                    </a>
                     @if(Auth::user()->isOwner())
                         <a href="{{ route('admin.promotions.index') }}" class="nav-link {{ request()->routeIs('admin.promotions*') ? 'active' : '' }}">
                             <i class="fa fa-gift"></i> Promo & Bonus
@@ -176,6 +179,9 @@
                 <nav class="nav flex-column mt-2">
                     <a href="{{ route('cook.dashboard') }}" class="nav-link {{ request()->routeIs('cook.dashboard') ? 'active' : '' }}">
                         <i class="fa fa-fire"></i> Jadwal Memasak
+                    </a>
+                    <a href="{{ route('admin.production.schedule') }}" class="nav-link {{ request()->routeIs('admin.production.*') ? 'active' : '' }}">
+                        <i class="fa fa-calendar-alt"></i> Jadwal Produksi Harian
                     </a>
                 </nav>
             @elseif(Auth::user()->isDelivery())
@@ -210,6 +216,9 @@
                     </a>
                     <a href="{{ route('cook.dashboard') }}" class="nav-link {{ request()->routeIs('cook.*') ? 'active' : '' }}">
                         <i class="fa fa-fire text-info"></i> Pantau Produksi
+                    </a>
+                    <a href="{{ route('admin.production.schedule') }}" class="nav-link {{ request()->routeIs('admin.production.*') ? 'active' : '' }}">
+                        <i class="fa fa-calendar-alt text-primary"></i> Jadwal Produksi Harian
                     </a>
                     <a href="{{ route('delivery.dashboard') }}" class="nav-link {{ request()->routeIs('delivery.*') ? 'active' : '' }}">
                         <i class="fa fa-truck text-success"></i> Pantau Pengiriman

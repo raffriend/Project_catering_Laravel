@@ -78,6 +78,101 @@
     </div>
 </div>
 
+@if(Auth::user()->isCashier())
+<!-- Row 1B: Tugas & Antrean Khusus Kasir -->
+<div class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+            <h5 class="fw-bold mb-1"><i class="fa fa-cash-register text-primary me-2"></i>Tugas &amp; Antrean Kasir</h5>
+            <small class="text-muted">Fokus konfirmasi pesanan masuk, verifikasi bukti pembayaran, dan pemantauan tagihan belum lunas ({{ number_format($unpaidOrdersCount) }} pesanan aktif belum lunas)</small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('admin.orders.index', ['status' => 'menunggu_konfirmasi']) }}" class="btn btn-sm btn-warning text-dark fw-bold">
+                <i class="fa fa-clock me-1"></i> Pesanan Menunggu ({{ $pendingOrders }})
+            </a>
+            <a href="{{ route('admin.payments.index', ['status' => 'menunggu_konfirmasi']) }}" class="btn btn-sm btn-danger fw-bold">
+                <i class="fa fa-money-check-alt me-1"></i> Verifikasi Bayar ({{ $pendingPayments }})
+            </a>
+            <a href="{{ route('admin.orders.index') }}" class="btn btn-sm btn-outline-primary">
+                <i class="fa fa-shopping-bag me-1"></i> Semua Pesanan
+            </a>
+            <a href="{{ route('admin.karyawan.index') }}" class="btn btn-sm btn-outline-secondary">
+                <i class="fa fa-id-badge me-1"></i> Modul Karyawan
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <h6 class="fw-bold text-muted mb-2">Pesanan Menunggu Konfirmasi</h6>
+            @if($pendingOrdersList->count() > 0)
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>No. Pesanan</th>
+                                <th>Pelanggan</th>
+                                <th>Tgl Kirim</th>
+                                <th class="text-end">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($pendingOrdersList as $pendingOrder)
+                                <tr>
+                                    <td><strong class="text-primary">{{ $pendingOrder->order_number }}</strong></td>
+                                    <td>
+                                        <div>{{ $pendingOrder->customer_name }}</div>
+                                        <small class="text-muted">{{ $pendingOrder->customer_phone }}</small>
+                                    </td>
+                                    <td><small>{{ $pendingOrder->delivery_date ? $pendingOrder->delivery_date->format('d/m/Y') : '-' }}</small></td>
+                                    <td class="text-end">
+                                        <a href="{{ route('admin.orders.show', $pendingOrder->id) }}" class="btn btn-sm btn-outline-primary">Proses</a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <p class="text-muted small mb-0">Tidak ada pesanan menunggu konfirmasi saat ini.</p>
+            @endif
+        </div>
+
+        <div class="col-lg-6">
+            <h6 class="fw-bold text-muted mb-2">Pembayaran Menunggu Verifikasi</h6>
+            @if($pendingPaymentsList->count() > 0)
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>No. Bayar</th>
+                                <th>Pesanan</th>
+                                <th>Nominal</th>
+                                <th class="text-end">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($pendingPaymentsList as $pendingPayment)
+                                <tr>
+                                    <td><strong>{{ $pendingPayment->payment_number }}</strong></td>
+                                    <td><small class="text-muted">{{ $pendingPayment->order->order_number ?? '-' }}</small></td>
+                                    <td><strong class="text-success">Rp {{ number_format($pendingPayment->amount, 0, ',', '.') }}</strong></td>
+                                    <td class="text-end">
+                                        <a href="{{ route('admin.payments.show', $pendingPayment->id) }}" class="btn btn-sm btn-outline-danger">Verifikasi</a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <p class="text-muted small mb-0">Tidak ada bukti pembayaran yang menunggu verifikasi.</p>
+            @endif
+        </div>
+    </div>
+</div>
+@endif
+
 <!-- Row 2: Charts -->
 <div class="row g-4 mb-4">
     <div class="col-lg-7">
@@ -112,7 +207,9 @@
                                     <small class="text-muted">{{ number_format($item->total_qty) }} porsi terjual</small>
                                 </div>
                             </div>
-                            <span class="fw-bold text-success">Rp {{ number_format($item->total_sales, 0, ',', '.') }}</span>
+                            @if(Auth::user()->isOwner())
+                                <span class="fw-bold text-success">Rp {{ number_format($item->total_sales, 0, ',', '.') }}</span>
+                            @endif
                         </div>
                     @endforeach
                 </div>

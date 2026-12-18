@@ -47,14 +47,15 @@ class DailyScheduleController extends Controller
             return $order->items->sum('quantity');
         });
 
-        // Aggregate menu quantities
+        // Aggregate menu quantities (supports both custom menu items and catering packages)
         $menuTotals = [];
         foreach ($orders as $order) {
             foreach ($order->items as $item) {
-                $menuName = optional($item->menu)->name ?? 'Tidak Diketahui';
+                $menuName = $item->item_name ?: (optional($item->menu)->name ?? 'Tidak Diketahui');
                 $menuTotals[$menuName] = ($menuTotals[$menuName] ?? 0) + $item->quantity;
             }
         }
+        arsort($menuTotals);
 
         return view('production.daily_schedule', compact(
             'orders',
@@ -64,53 +65,6 @@ class DailyScheduleController extends Controller
             'confirmedCount',
             'processingCount',
             'readyCount'
-        ));    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(Order $order)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Order $order)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Order $order)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Order $order)
-    {
-        //
+        ));
     }
 }
