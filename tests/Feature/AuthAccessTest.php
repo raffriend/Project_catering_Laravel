@@ -39,7 +39,7 @@ class AuthAccessTest extends TestCase
         $this->get('/admin/reports')->assertRedirect('/login');
         $this->get('/admin/menus')->assertRedirect('/login');
         $this->get('/admin/categories')->assertRedirect('/login');
-        $this->get('/admin/daily-menus')->assertRedirect('/login');
+        $this->get('/admin/daily-menus')->assertStatus(404);
         $this->get('/admin/packages')->assertRedirect('/login');
         $this->get('/admin/promotions')->assertRedirect('/login');
         $this->get('/admin/production/schedule')->assertRedirect('/login');
@@ -101,7 +101,7 @@ class AuthAccessTest extends TestCase
         $this->actingAs($owner)->get('/admin/customers')->assertStatus(200);
         $this->actingAs($owner)->get('/admin/categories')->assertStatus(200);
         $this->actingAs($owner)->get('/admin/menus')->assertStatus(200);
-        $this->actingAs($owner)->get('/admin/daily-menus')->assertStatus(200);
+        $this->actingAs($owner)->get('/admin/daily-menus')->assertStatus(404);
         $this->actingAs($owner)->get('/admin/packages')->assertStatus(200);
         $this->actingAs($owner)->get('/admin/promotions')->assertStatus(200);
         $this->actingAs($owner)->get('/admin/reports')->assertStatus(200);
@@ -154,7 +154,7 @@ class AuthAccessTest extends TestCase
         $this->actingAs($cashier)->get('/admin/reports')->assertRedirect(route('admin.dashboard'));
         $this->actingAs($cashier)->get('/admin/menus')->assertRedirect(route('admin.dashboard'));
         $this->actingAs($cashier)->get('/admin/categories')->assertRedirect(route('admin.dashboard'));
-        $this->actingAs($cashier)->get('/admin/daily-menus')->assertRedirect(route('admin.dashboard'));
+        $this->actingAs($cashier)->get('/admin/daily-menus')->assertStatus(404);
         $this->actingAs($cashier)->get('/admin/packages')->assertRedirect(route('admin.dashboard'));
         $this->actingAs($cashier)->get('/admin/promotions')->assertRedirect(route('admin.dashboard'));
 

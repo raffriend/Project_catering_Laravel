@@ -34,10 +34,6 @@ class MenuController extends Controller
             $query->where('is_popular', true);
         }
 
-        if ($request->filled('is_daily')) {
-            $query->where('is_daily', true);
-        }
-
         if ($request->filled('is_nasi_kotak')) {
             $query->where('is_nasi_kotak', true);
         }
@@ -65,7 +61,6 @@ class MenuController extends Controller
             'variants.*' => 'nullable|string|max:120',
             'price' => 'required|numeric|min:0',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'is_daily' => 'boolean',
             'is_popular' => 'boolean',
             'is_available' => 'boolean',
             'is_nasi_kotak' => 'boolean',
@@ -92,7 +87,7 @@ class MenuController extends Controller
             'variants' => $this->parseVariants($request),
             'price' => $validated['price'],
             'image' => $imagePath,
-            'is_daily' => $request->has('is_daily'),
+            'is_daily' => false,
             'is_popular' => $request->has('is_popular'),
             'is_available' => $request->has('is_available'),
             'is_nasi_kotak' => $isNasiKotak,
@@ -122,7 +117,6 @@ class MenuController extends Controller
             'variants.*' => 'nullable|string|max:120',
             'price' => 'required|numeric|min:0',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'is_daily' => 'boolean',
             'is_popular' => 'boolean',
             'is_available' => 'boolean',
             'is_nasi_kotak' => 'boolean',
@@ -151,7 +145,6 @@ class MenuController extends Controller
             'variants' => $this->parseVariants($request),
             'price' => $validated['price'],
             'image' => $imagePath,
-            'is_daily' => $request->has('is_daily'),
             'is_popular' => $request->has('is_popular'),
             'is_available' => $request->has('is_available'),
             'is_nasi_kotak' => $isNasiKotak,

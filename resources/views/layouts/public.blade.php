@@ -9,7 +9,7 @@
     <meta content="Sistem Informasi Manajemen Katering CV. Kedai Agung" name="description">
 
     <!-- Favicon -->
-    <link href="{{ asset('img/favicon.ico') }}" rel="icon">
+    <link href="{{ asset('img/logo-kedai-cv-agung.png') }}" rel="icon" type="image/png">
 
     <!-- Google Web Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -80,6 +80,47 @@
                 white-space: nowrap;
             }
         }
+
+        .brand-logo-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffffff;
+            border-radius: 10px;
+            padding: 5px 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+            line-height: 1;
+        }
+
+        .navbar-dark .navbar-brand .brand-logo-img {
+            height: 44px;
+            width: auto;
+            max-height: 44px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .sticky-top.navbar-dark .navbar-brand .brand-logo-img {
+            height: 38px;
+            max-height: 38px;
+        }
+
+        .footer-brand-logo-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffffff;
+            border-radius: 10px;
+            padding: 8px 14px;
+            margin-bottom: 14px;
+        }
+
+        .footer-brand-logo-img {
+            height: 54px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+        }
     </style>
     @stack('styles')
 </head>
@@ -97,8 +138,10 @@
         <!-- Navbar & Hero Start -->
         <div class="container-xxl position-relative p-0 navbar-wrapper">
             <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4 px-lg-5 py-3 py-lg-0">
-                <a href="{{ route('home') }}" class="navbar-brand p-0">
-                    <h1 class="text-primary m-0"><i class="fa fa-utensils me-3"></i>Kedai Agung</h1>
+                <a href="{{ route('home') }}" class="navbar-brand p-0 d-flex align-items-center" aria-label="KEDAI CV AGUNG">
+                    <span class="brand-logo-wrap">
+                        <img src="{{ asset('img/logo-kedai-cv-agung.png') }}" alt="KEDAI CV AGUNG" class="brand-logo-img">
+                    </span>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
                     <span class="fa fa-bars"></span>
@@ -196,7 +239,10 @@
             <div class="container py-5">
                 <div class="row g-5">
                     <div class="col-lg-3 col-md-6">
-                        <h4 class="section-title ff-secondary text-start text-primary fw-normal mb-4">CV. Kedai Agung</h4>
+                        <a href="{{ route('home') }}" class="footer-brand-logo-wrap text-decoration-none" aria-label="KEDAI CV AGUNG">
+                            <img src="{{ asset('img/logo-kedai-cv-agung.png') }}" alt="KEDAI CV AGUNG" class="footer-brand-logo-img">
+                        </a>
+                        <h4 class="section-title ff-secondary text-start text-primary fw-normal mb-3 d-block">CV. Kedai Agung</h4>
                         <a class="btn btn-link" href="{{ route('about') }}">Tentang Kami</a>
                         <a class="btn btn-link" href="{{ route('menu') }}">Katalog Menu</a>
                         <a class="btn btn-link" href="{{ route('catering') }}">Layanan Katering</a>

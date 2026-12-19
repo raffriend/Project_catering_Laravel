@@ -154,7 +154,6 @@ class LoginController extends Controller
             str_starts_with($path, 'admin/activity-logs'),
             str_starts_with($path, 'admin/categories'),
             str_starts_with($path, 'admin/menus'),
-            str_starts_with($path, 'admin/daily-menus'),
             str_starts_with($path, 'admin/packages'),
             str_starts_with($path, 'admin/promotions'),
             str_starts_with($path, 'admin/reports') => !$user->isOwner(),

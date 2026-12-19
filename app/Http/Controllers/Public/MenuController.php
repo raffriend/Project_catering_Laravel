@@ -52,10 +52,6 @@ class MenuController extends Controller
         }
 
         $menus = $query->orderBy('id')->paginate(12)->withQueryString();
-        $dailyMenus = Menu::where('is_daily', true)
-            ->where('is_available', true)
-            ->whereHas('category', fn ($q) => $q->where('is_active', true))
-            ->get();
 
         $prasmananPackages = ($selectedCategory === 'katering-prasmanan' || !$request->filled('category'))
             ? CateringPackage::where('is_active', true)->orderBy('price_per_package')->get()
@@ -64,7 +60,6 @@ class MenuController extends Controller
         return view('public.menu', compact(
             'categories',
             'menus',
-            'dailyMenus',
             'nasiKotakCount',
             'prasmananPackages',
             'selectedCategory'

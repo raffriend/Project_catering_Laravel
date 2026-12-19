@@ -97,7 +97,10 @@
             </div>
             <div class="col-lg-6">
                 <h5 class="section-title ff-secondary text-start text-primary fw-normal">Tentang Kami</h5>
-                <h1 class="mb-4">Selamat Datang di <i class="fa fa-utensils text-primary me-2"></i>CV. Kedai Agung</h1>
+                <div class="mb-3">
+                    <img src="{{ asset('img/logo-kedai-cv-agung.png') }}" alt="KEDAI CV AGUNG" style="height: 64px; width: auto; object-fit: contain;">
+                </div>
+                <h1 class="mb-4">Selamat Datang di CV. Kedai Agung</h1>
                 <p class="mb-4">
                     CV. Kedai Agung adalah layanan jasa boga katering terpercaya yang menyajikan hidangan lezat, bergizi, halal, dan higienis untuk kebutuhan <strong>Katering Rumahan</strong> (langganan bulanan/berkala) maupun <strong>Katering Acara</strong>.
                 </p>

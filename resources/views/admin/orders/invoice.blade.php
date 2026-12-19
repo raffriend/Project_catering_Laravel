@@ -22,11 +22,14 @@
 
     <!-- Header -->
     <div class="row align-items-center mb-4 pb-3 border-bottom">
-        <div class="col-6">
-            <h2 class="fw-bold text-warning mb-0" style="color: #FEA116 !important;">CV. KEDAI AGUNG</h2>
-            <small class="text-muted d-block">Sistem Pengelolaan & Jasa Boga Katering</small>
-            <small class="text-muted d-block">Jl. Raya Kedai Agung No. 45, Indonesia</small>
-            <small class="text-muted d-block">Telp/WA: 0812-3456-7890 | info@kedaiagung.com</small>
+        <div class="col-6 d-flex align-items-center gap-3">
+            <img src="{{ asset('img/logo-kedai-cv-agung.png') }}" alt="KEDAI CV AGUNG" style="height: 68px; width: auto; object-fit: contain; flex-shrink: 0;">
+            <div>
+                <h2 class="fw-bold mb-0 text-dark">CV. KEDAI AGUNG</h2>
+                <small class="text-muted d-block">Sistem Pengelolaan & Jasa Boga Katering</small>
+                <small class="text-muted d-block">Jl. Raya Kedai Agung No. 45, Indonesia</small>
+                <small class="text-muted d-block">Telp/WA: 0812-3456-7890 | info@kedaiagung.com</small>
+            </div>
         </div>
         <div class="col-6 text-end">
             <h4 class="fw-bold mb-1 text-dark">INVOICE TAGIHAN</h4>

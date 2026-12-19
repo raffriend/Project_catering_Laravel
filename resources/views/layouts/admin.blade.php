@@ -7,7 +7,7 @@
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
 
     <!-- Favicon -->
-    <link href="{{ asset('img/favicon.ico') }}" rel="icon">
+    <link href="{{ asset('img/logo-kedai-cv-agung.png') }}" rel="icon" type="image/png">
 
     <!-- Google Web Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,14 +50,31 @@
         }
 
         .admin-sidebar .brand {
-            padding: 20px;
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--primary);
+            padding: 16px 20px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
             text-decoration: none;
-            display: block;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             flex-shrink: 0;
+        }
+
+        .admin-sidebar .brand-logo-box {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffffff;
+            border-radius: 10px;
+            padding: 6px 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .admin-sidebar .brand-logo-img {
+            height: 52px;
+            width: auto;
+            max-width: 100%;
+            object-fit: contain;
+            display: block;
         }
 
         .admin-sidebar-menu {
@@ -155,8 +172,10 @@
 <body>
     <!-- Sidebar Start -->
     <aside class="admin-sidebar" id="adminSidebar">
-        <a href="{{ route(Auth::user()->dashboardRoute()) }}" class="brand">
-            <i class="fa fa-utensils text-primary me-2"></i> Kedai Agung
+        <a href="{{ route(Auth::user()->dashboardRoute()) }}" class="brand" aria-label="KEDAI CV AGUNG">
+            <span class="brand-logo-box">
+                <img src="{{ asset('img/logo-kedai-cv-agung.png') }}" alt="KEDAI CV AGUNG" class="brand-logo-img">
+            </span>
         </a>
         <div class="admin-sidebar-menu py-3">
             @if(Auth::user()->isOwner())
@@ -170,9 +189,6 @@
                     </a>
                     <a href="{{ route('admin.menus.index') }}" class="nav-link {{ request()->routeIs('admin.menus*') ? 'active' : '' }}">
                         <i class="fa fa-hamburger"></i> Kelola Menu
-                    </a>
-                    <a href="{{ route('admin.daily-menus.index') }}" class="nav-link {{ request()->routeIs('admin.daily-menus*') ? 'active' : '' }}">
-                        <i class="fa fa-calendar-day"></i> Menu Harian
                     </a>
                     <a href="{{ route('admin.packages.index') }}" class="nav-link {{ request()->routeIs('admin.packages*') ? 'active' : '' }}">
                         <i class="fa fa-box-open"></i> Paket Katering

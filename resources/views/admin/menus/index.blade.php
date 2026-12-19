@@ -56,7 +56,6 @@
                     <th>Menu</th>
                     <th>Kategori</th>
                     <th>Harga</th>
-                    <th class="text-center">Menu Harian</th>
                     <th class="text-center">Populer</th>
                     <th class="text-center">Status Stok</th>
                     <th class="text-center" style="width: 150px;">Aksi</th>
@@ -100,13 +99,6 @@
                             <strong class="text-success">{{ $menu->formatted_price }}</strong>
                         </td>
                         <td class="text-center">
-                            @if($menu->is_daily)
-                                <span class="badge bg-info text-dark"><i class="fa fa-check me-1"></i>Harian</span>
-                            @else
-                                <span class="text-muted small">-</span>
-                            @endif
-                        </td>
-                        <td class="text-center">
                             @if($menu->is_popular)
                                 <span class="badge bg-warning text-dark"><i class="fa fa-star me-1"></i>Favorit</span>
                             @else
@@ -135,7 +127,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" class="text-center py-5 text-muted">
+                        <td colspan="7" class="text-center py-5 text-muted">
                             <i class="fa fa-search fa-2x mb-2 text-secondary opacity-50"></i>
                             <p class="mb-0">Tidak ada menu yang sesuai kriteria pencarian.</p>
                         </td>

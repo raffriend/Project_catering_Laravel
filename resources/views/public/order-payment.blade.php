@@ -35,13 +35,18 @@
             <div class="col-lg-7">
                 <div class="card border-0 shadow rounded-3 overflow-hidden mb-4">
                     <div class="bg-dark text-white p-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <div>
-                            <small class="text-warning text-uppercase fw-bold d-block">Pembayaran Pesanan</small>
-                            <div class="d-flex align-items-center gap-2 mt-1">
-                                <h4 class="text-white fw-bold mb-0" id="paymentOrderNumber">{{ $order->order_number }}</h4>
-                                <button type="button" class="btn btn-sm btn-outline-light py-0 px-2 copy-order-btn" data-order-number="{{ $order->order_number }}" title="Salin Nomor Pesanan">
-                                    <i class="fa fa-copy"></i>
-                                </button>
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="bg-white rounded-3 px-2 py-1 d-inline-flex align-items-center justify-content-center shadow-sm">
+                                <img src="{{ asset('img/logo-kedai-cv-agung.png') }}" alt="KEDAI CV AGUNG" style="height: 36px; width: auto; object-fit: contain;">
+                            </span>
+                            <div>
+                                <small class="text-warning text-uppercase fw-bold d-block">Pembayaran Pesanan</small>
+                                <div class="d-flex align-items-center gap-2 mt-1">
+                                    <h4 class="text-white fw-bold mb-0" id="paymentOrderNumber">{{ $order->order_number }}</h4>
+                                    <button type="button" class="btn btn-sm btn-outline-light py-0 px-2 copy-order-btn" data-order-number="{{ $order->order_number }}" title="Salin Nomor Pesanan">
+                                        <i class="fa fa-copy"></i>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                         <div class="text-end">

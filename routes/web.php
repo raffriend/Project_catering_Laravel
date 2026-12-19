@@ -5,7 +5,6 @@ use App\Http\Controllers\Admin\AmperaController as AdminAmperaController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\CateringPackageController as AdminPackageController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
-use App\Http\Controllers\Admin\DailyMenuController as AdminDailyMenuController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\MenuController as AdminMenuController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
@@ -127,7 +126,6 @@ Route::prefix('admin')->as('admin.')->middleware(['auth', 'admin'])->group(funct
     Route::middleware('owner')->group(function () {
         Route::resource('categories', AdminCategoryController::class)->except(['show']);
         Route::resource('menus', AdminMenuController::class)->except(['show']);
-        Route::resource('daily-menus', AdminDailyMenuController::class)->only(['index', 'store', 'destroy']);
         Route::resource('packages', AdminPackageController::class)->except(['show']);
         Route::resource('promotions', AdminPromotionController::class)->except(['show']);
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
