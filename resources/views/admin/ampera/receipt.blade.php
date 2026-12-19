@@ -53,7 +53,7 @@
 <body onload="window.print()">
 
     <div class="text-center">
-        <img src="{{ asset('img/logo-kedai-cv-agung.png') }}" alt="KEDAI CV AGUNG" style="height: 44px; width: auto; object-fit: contain; margin-bottom: 4px;">
+        <img src="{{ asset('img/logo_makanan.webp') }}" alt="KEDAI CV AGUNG" style="height: 44px; width: auto; object-fit: contain; margin-bottom: 4px;">
         <h2 style="margin: 0; font-size: 18px;">CV. KEDAI AGUNG</h2>
         <div style="font-size: 11px;">Rumah Makan & Jasa Boga Katering</div>
         <div style="font-size: 11px;">Jl. Kedai Agung No. 1, Kota</div>

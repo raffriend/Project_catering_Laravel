@@ -31,8 +31,9 @@ class DailyMenuRemovalAndLogoTest extends TestCase
     private function assertUsesNewLogo($response): void
     {
         $response->assertStatus(200);
-        $response->assertSee('img/logo-kedai-cv-agung.png', false);
+        $response->assertSee('img/logo_makanan.webp', false);
         $response->assertSee('alt="KEDAI CV AGUNG"', false);
+        $response->assertDontSee('img/logo-kedai-cv-agung.png', false);
         $response->assertDontSee('<i class="fa fa-utensils me-3"></i>Kedai Agung', false);
         $response->assertDontSee('<i class="fa fa-utensils text-primary me-2"></i> Kedai Agung', false);
         $response->assertDontSee('img/favicon.ico', false);
@@ -131,8 +132,9 @@ class DailyMenuRemovalAndLogoTest extends TestCase
     {
         $this->seedCatalog();
 
-        $logoPath = public_path('img/logo-kedai-cv-agung.png');
+        $logoPath = public_path('img/logo_makanan.webp');
         $this->assertFileExists($logoPath);
+        $this->assertFileDoesNotExist(public_path('img/logo-kedai-cv-agung.png'));
         $this->assertGreaterThan(1000, filesize($logoPath));
 
         // Halaman publik & auth tamu
@@ -201,7 +203,8 @@ class DailyMenuRemovalAndLogoTest extends TestCase
 
         $invoice = $this->actingAs($owner)->get(route('admin.orders.invoice', $order->id));
         $invoice->assertStatus(200);
-        $invoice->assertSee('img/logo-kedai-cv-agung.png', false);
+        $invoice->assertSee('img/logo_makanan.webp', false);
+        $invoice->assertDontSee('img/logo-kedai-cv-agung.png', false);
         $invoice->assertSee('alt="KEDAI CV AGUNG"', false);
         $invoice->assertDontSee('color: #FEA116 !important;">CV. KEDAI AGUNG</h2>', false);
 

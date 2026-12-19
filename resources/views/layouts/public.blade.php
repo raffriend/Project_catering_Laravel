@@ -9,7 +9,7 @@
     <meta content="Sistem Informasi Manajemen Katering CV. Kedai Agung" name="description">
 
     <!-- Favicon -->
-    <link href="{{ asset('img/logo-kedai-cv-agung.png') }}" rel="icon" type="image/png">
+    <link href="{{ asset('img/logo_makanan.webp') }}" rel="icon" type="image/webp">
 
     <!-- Google Web Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -140,7 +140,7 @@
             <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4 px-lg-5 py-3 py-lg-0">
                 <a href="{{ route('home') }}" class="navbar-brand p-0 d-flex align-items-center" aria-label="KEDAI CV AGUNG">
                     <span class="brand-logo-wrap">
-                        <img src="{{ asset('img/logo-kedai-cv-agung.png') }}" alt="KEDAI CV AGUNG" class="brand-logo-img">
+                        <img src="{{ asset('img/logo_makanan.webp') }}" alt="KEDAI CV AGUNG" class="brand-logo-img">
                     </span>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
@@ -240,7 +240,7 @@
                 <div class="row g-5">
                     <div class="col-lg-3 col-md-6">
                         <a href="{{ route('home') }}" class="footer-brand-logo-wrap text-decoration-none" aria-label="KEDAI CV AGUNG">
-                            <img src="{{ asset('img/logo-kedai-cv-agung.png') }}" alt="KEDAI CV AGUNG" class="footer-brand-logo-img">
+                            <img src="{{ asset('img/logo_makanan.webp') }}" alt="KEDAI CV AGUNG" class="footer-brand-logo-img">
                         </a>
                         <h4 class="section-title ff-secondary text-start text-primary fw-normal mb-3 d-block">CV. Kedai Agung</h4>
                         <a class="btn btn-link" href="{{ route('about') }}">Tentang Kami</a>

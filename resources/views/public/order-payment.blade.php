@@ -37,7 +37,7 @@
                     <div class="bg-dark text-white p-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
                         <div class="d-flex align-items-center gap-3">
                             <span class="bg-white rounded-3 px-2 py-1 d-inline-flex align-items-center justify-content-center shadow-sm">
-                                <img src="{{ asset('img/logo-kedai-cv-agung.png') }}" alt="KEDAI CV AGUNG" style="height: 36px; width: auto; object-fit: contain;">
+                                <img src="{{ asset('img/logo_makanan.webp') }}" alt="KEDAI CV AGUNG" style="height: 36px; width: auto; object-fit: contain;">
                             </span>
                             <div>
                                 <small class="text-warning text-uppercase fw-bold d-block">Pembayaran Pesanan</small>

@@ -98,7 +98,7 @@
             <div class="col-lg-6">
                 <h5 class="section-title ff-secondary text-start text-primary fw-normal">Tentang Kami</h5>
                 <div class="mb-3">
-                    <img src="{{ asset('img/logo-kedai-cv-agung.png') }}" alt="KEDAI CV AGUNG" style="height: 64px; width: auto; object-fit: contain;">
+                    <img src="{{ asset('img/logo_makanan.webp') }}" alt="KEDAI CV AGUNG" style="height: 64px; width: auto; object-fit: contain;">
                 </div>
                 <h1 class="mb-4">Selamat Datang di CV. Kedai Agung</h1>
                 <p class="mb-4">

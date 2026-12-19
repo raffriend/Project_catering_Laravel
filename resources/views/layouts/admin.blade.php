@@ -7,7 +7,7 @@
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
 
     <!-- Favicon -->
-    <link href="{{ asset('img/logo-kedai-cv-agung.png') }}" rel="icon" type="image/png">
+    <link href="{{ asset('img/logo_makanan.webp') }}" rel="icon" type="image/webp">
 
     <!-- Google Web Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -174,7 +174,7 @@
     <aside class="admin-sidebar" id="adminSidebar">
         <a href="{{ route(Auth::user()->dashboardRoute()) }}" class="brand" aria-label="KEDAI CV AGUNG">
             <span class="brand-logo-box">
-                <img src="{{ asset('img/logo-kedai-cv-agung.png') }}" alt="KEDAI CV AGUNG" class="brand-logo-img">
+                <img src="{{ asset('img/logo_makanan.webp') }}" alt="KEDAI CV AGUNG" class="brand-logo-img">
             </span>
         </a>
         <div class="admin-sidebar-menu py-3">

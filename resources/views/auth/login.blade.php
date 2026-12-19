@@ -25,7 +25,7 @@
                     <div class="card-body p-4 p-sm-5">
                         <div class="text-center mb-4">
                             <div class="mb-3">
-                                <img src="{{ asset('img/logo-kedai-cv-agung.png') }}" alt="KEDAI CV AGUNG" style="height: 68px; width: auto; object-fit: contain;">
+                                <img src="{{ asset('img/logo_makanan.webp') }}" alt="KEDAI CV AGUNG" style="height: 68px; width: auto; object-fit: contain;">
                             </div>
                             <h5 class="section-title ff-secondary text-center text-primary fw-normal">Selamat Datang</h5>
                             <h3 class="mb-2">Masuk ke Akun Anda</h3>
